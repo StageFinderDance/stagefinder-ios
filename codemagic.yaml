@@ -9,7 +9,7 @@ workflows:
     integrations:
       app_store_connect: Stage Finder ASC
     environment:
-      node: 24
+      node: "24"
       xcode: latest
       ios_signing:
         distribution_type: app_store
@@ -27,12 +27,16 @@ workflows:
           npx cap sync ios
       - name: Use the signing profiles
         script: xcode-project use-profiles
+      - name: Set the build number
+        script: |
+          cd "$CM_BUILD_DIR/ios/App"
+          agvtool new-version -all "$(date -u +%Y%m%d%H%M)"
       - name: Build the app
         script: |
           xcode-project build-ipa \
             --project "ios/App/App.xcodeproj" \
             --scheme "App" \
-            --build-number "$(date -u +%Y%m%d%H%M)"
+            --archive-flags "-destination 'generic/platform=iOS' -skipPackagePluginValidation"
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
