@@ -6,10 +6,10 @@ name: Build iPhone app
 #   ASC_ISSUER_ID     App Store Connect issuer ID
 #   ASC_PRIVATE_KEY   the whole AuthKey_XXXXXXXXXX.p8 file, pasted as text
 # Without them it only checks that the app compiles.
+# Kept for later: GitHub hasn't been giving this account Mac machines, so builds run on Codemagic
+# (codemagic.yaml). This one only runs when started by hand from the Actions tab.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read

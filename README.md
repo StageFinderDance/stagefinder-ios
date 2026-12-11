@@ -7,11 +7,8 @@ The iPhone app for [Stage Finder](https://www.stagefinderdance.com): a [Capacito
 
 ## Building
 
-Every push to `main` (or **Actions → Build iPhone app → Run workflow**) builds the app on a GitHub Mac.
+Builds run on **Codemagic** (`codemagic.yaml`): every push to `main` builds the app on a Mac, signs it and uploads it to App Store Connect, where it appears in TestFlight. Codemagic signs with an App Store Connect API key connected under **Teams → Integrations → Developer Portal**, named `Stage Finder ASC`.
 
-- Without the App Store Connect secrets it only checks that the app compiles.
-- With them it signs the app and uploads it to App Store Connect, where it appears in TestFlight.
-
-Secrets (Settings → Secrets and variables → Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY` (the whole `.p8` file's text).
+`.github/workflows/build-ios.yml` does the same on GitHub's Macs, started by hand, if GitHub offers Mac machines to this account later (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`).
 
 Nothing private is stored in this repository's files.
