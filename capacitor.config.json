@@ -1,0 +1,18 @@
+{
+  "appId": "com.stagefinderdance.app",
+  "appName": "Stage Finder",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.stagefinderdance.com/?source=ios",
+    "allowNavigation": ["www.stagefinderdance.com", "stagefinderdance.com", "oyiissceumzmawbiurwr.supabase.co", "appleid.apple.com"]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#3f0513",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#3f0513", "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
