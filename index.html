@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stage Finder</title>
+<meta name="description" content="Every dance competition and convention on the calendar: what's on, when, and where. Keep a private calendar of the ones you're signed up for and the ones you want to go to.">
+<meta name="theme-color" content="#3f0513">
+<meta name="fo-verify" content="7027c780-e0f7-47ab-87b5-48f25ba4b697">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-itunes-app" content="app-id=6846555976">
+<meta name="apple-mobile-web-app-title" content="Stage Finder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday app for dance families and studio owners
+   IDEA a theatre marquee and a stack of ticket stubs
+   PICTURE red curtain band with spotlight beams landing on the next event's ticket
+   COLOUR velvet crimson band, warm white (night: near-black plum), hot pink accent, one colour per organizer
+   TYPE Anton marquee display + Inter text
+   LAYOUT laptop: title and search left, next-up ticket in the beams right; phone: title, ticket, search, then list */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f4,#140a0e);--ink:light-dark(#1d0f14,#f6eef0);--muted:light-dark(#6f5a60,#b9a3a9);--card:light-dark(#ffffff,#21121a);--line:light-dark(#eadfe2,#3a2229);--accent:light-dark(#d4145a,#ff5c93);--soft:light-dark(#f6e9ed,#2c1820);--curtain:#7a0c26;--curtain2:#3f0513}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="out">
+
+<style>
+body.out .hero,body.out .bar,body.out main{display:none}
+#tabs [hidden]{display:none!important}
+.wkchips{display:flex;flex-wrap:wrap;gap:6px}
+.wkchip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 2px 0 12px;font-size:14px;font-weight:600;min-height:34px}
+.wkchip button{border:0;background:none;width:30px;height:30px;border-radius:50%;font-size:17px;line-height:1;color:var(--muted);cursor:pointer}
+.wkchip button:hover{background:var(--line);color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.join{flex:none;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;margin-right:8px;cursor:pointer}
+.join[hidden]{display:none}.join .js{display:none}
+@media(max-width:600px){.join{padding:0 12px;margin-right:6px}.join .jl{display:none}.join .js{display:inline}}
+.sharebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sharebox[hidden]{display:none}
+.guestbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;display:grid;gap:10px;max-width:640px}
+.guestbox h2{margin:0;font-size:22px}.guestbox p{margin:0;color:var(--muted)}
+.acct.in b{display:none}.acct.in span{display:inline!important;padding:0 10px}
+.aclose{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;border:0;background:#0004;color:#fff;width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1;cursor:pointer}.aclose:hover{background:#0007}.aclose[hidden]{display:none}
+.aback{display:block;margin:14px auto 0;border:0;background:none;color:#ffd9e2;font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer}
+.auth{position:fixed;inset:0;z-index:40;overflow-y:auto;background:radial-gradient(120% 70% at 70% 0%,#9c1734 0%,#5a081b 38%,#2a030c 100%);color:#fff6f0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.auth[hidden]{display:none}
+.auth::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#0000 0 34px,#0002 34px 38px,#0000 38px 72px);mask:linear-gradient(#000,#0000 75%)}
+.auth .beam{position:fixed;top:0;right:12%;width:42vw;max-width:520px;height:100%;pointer-events:none;background:linear-gradient(#fff6d855,#fff6d800);clip-path:polygon(40% 0,52% 0,100% 100%,0 100%);opacity:.7}
+.abox{position:relative;width:min(100%,420px)}
+.abox h1{font:400 clamp(48px,13vw,72px)/.95 Anton,Impact,"Arial Narrow",sans-serif;margin:0 0 6px;text-align:center;letter-spacing:.01em}
+.afoot a{color:#ffd9e2}
+.abox .lede{text-align:center;color:#f5d9df;margin:0 0 22px;font-size:16px}
+.acard{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 20px 60px #0007;display:grid;gap:14px}
+.atabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px}
+.atabs button{border:0;background:none;min-height:42px;border-radius:9px;font-weight:700;color:var(--muted)}
+.atabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.acard h2{margin:0;font-size:20px}
+.acard p{margin:0}
+.obtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px;width:100%}
+.obtn.apple{background:#000;color:#fff;border-color:#000}
+.obtn svg{flex:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.af{display:grid;gap:6px}
+.af label{font-size:14px;font-weight:600}
+.af input{font-size:16px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.pw{position:relative}
+.pw input{padding-right:70px}
+.pw button{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:none;color:var(--accent);font-weight:700;font-size:14px;padding:0 10px;border-radius:8px}
+.asub{min-height:50px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;width:100%}
+.asub:disabled,.obtn:disabled{opacity:.6;cursor:progress}
+.alink{border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:6px 0;justify-self:center}
+.amsg{font-size:14px;border-radius:10px;padding:10px 12px;background:var(--soft)}
+.amsg.err{background:color-mix(in srgb,#d4145a 14%,var(--card));color:light-dark(#8a0d3a,#ffb3c9)}
+.amsg:empty{display:none}
+.afoot{font-size:12px;color:#f1c9d2;text-align:center;margin-top:16px}
+.aload{display:grid;place-items:center;gap:14px;color:#f5d9df}
+.aload i{width:34px;height:34px;border-radius:50%;border:3px solid #fff3;border-top-color:#fff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.acct{flex:none;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 6px 0 6px;font-weight:600;font-size:14px}
+.acct b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--curtain);color:#fff;font-size:14px}
+.acct span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+@media(max-width:600px){.acct span{display:none}.acct{padding:0 5px}}
+.amenu{position:fixed;z-index:35;right:max(4vw,16px);top:62px;width:min(320px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0004;padding:16px;display:grid;gap:10px}
+.amenu[hidden]{display:none}
+.amenu{max-height:calc(100svh - 80px);overflow-y:auto}
+.amenu .who{font-weight:700;word-break:break-all}
+.amenu .btn{justify-content:center}
+.amenu .danger{color:#c0124f;border-color:color-mix(in srgb,#c0124f 40%,var(--line))}
+</style>
+<div class="auth" id="auth" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="abox">
+    <button class="aclose" id="aCloseX" type="button" data-aclose aria-label="Close" hidden>×</button>
+    <h1 id="aTitle">Stage Finder</h1>
+    <p class="lede">Every dance convention and dance team competition, and your own private list of events.</p>
+    <div id="aBody"><div class="aload"><i></i>Opening Stage Finder…</div></div>
+    <p class="afoot">My events is private. Only you can see what you mark.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="support.html">Help</a> · <a href="advertise">Advertise</a></p>
+  </div>
+</div>
+<div class="amenu" id="amenu" role="dialog" aria-label="Your account" hidden></div>
+
+<style>
+.hero{position:relative;background:var(--curtain2);color:#fff6f0;overflow:hidden;isolation:isolate;padding-top:env(safe-area-inset-top)}
+/* iPhone app and home-screen use: keep a solid strip behind the clock and battery, and stop the menu bar below it */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--curtain2);z-index:30;pointer-events:none}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:clamp(28px,4vw,52px)}
+.hero h1{font:400 clamp(52px,8vw,92px)/.95 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.01em;margin:0}
+.hero p.lede{font-size:17px;margin:12px 0 22px;max-width:30em;color:#f5d9df}
+.search{display:flex;align-items:center;gap:10px;background:#fff;color:#1d0f14;border-radius:14px;padding:0 14px;max-width:520px;box-shadow:0 10px 30px #0005}
+.search svg{flex:none}
+.search input{border:0;outline:0;background:transparent;font-size:16px;height:52px;width:100%;color:#1d0f14}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px}
+.stats b{display:block;font:400 30px/1 Anton,Impact,sans-serif}
+.stats span{font-size:13px;color:#f1c9d2}
+.happ{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;font-size:14px;color:#f5d9df}.happ[hidden]{display:none}
+.next{justify-self:end;width:min(100%,400px)}
+.secsw{display:inline-flex;background:#0004;border:1.5px solid #fff3;border-radius:999px;padding:4px;gap:4px;margin-bottom:18px;max-width:100%}
+.secsw button{border:0;background:none;color:#ffe3ea;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;white-space:nowrap}
+.secsw button[aria-pressed=true]{background:#fff6f0;color:#3f0513}
+@media(max-width:400px){.secsw button{padding:0 12px;font-size:14px}}
+.next small{display:block;font-size:13px;color:#ffd9e2;margin-bottom:8px;font-weight:600}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.next{justify-self:stretch;order:2}.hcopy{display:contents}.hero h1{order:0}.hero p.lede{order:1}.next{order:2}.search{order:3}.stats{order:4}.hgrid{display:flex;flex-direction:column;align-items:stretch;gap:0}.next{margin:4px 0 20px}}
+</style>
+<header class="hero">
+  <svg id="stage" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="fold" x1="0" x2="1"><stop offset="0" stop-color="#5a081b"/><stop offset=".5" stop-color="#9c1734"/><stop offset="1" stop-color="#5a081b"/></linearGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+      <radialGradient id="pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9c2" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9c2" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="420" fill="#3f0513"/>
+    <g id="folds"></g>
+    <rect y="0" width="1200" height="34" fill="#2a030c"/>
+    <path d="M0 34 Q300 70 600 40 T1200 34 V0 H0Z" fill="#8f1430"/>
+    <ellipse cx="900" cy="430" rx="420" ry="70" fill="url(#pool)"/>
+    <polygon class="bm" points="760,0 800,0 1010,420 760,420" fill="url(#beam)"/>
+    <polygon class="bm b2" points="1080,0 1110,0 1000,420 820,420" fill="url(#beam)" opacity=".7"/>
+  </svg>
+  <div class="wrap hgrid">
+    <div class="hcopy">
+      <div class="secsw" id="secsw" role="group" aria-label="Section"><button type="button" data-sec="conv" aria-pressed="true">Dance Conventions</button><button type="button" data-sec="team" aria-pressed="false">Dance Teams</button></div>
+      <h1>Stage Finder</h1>
+      <p class="lede" id="lede">Every dance competition and convention on the calendar: what's on, when, and where it lands.</p>
+      <label class="search" for="q">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a0c26" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search a competition, city or venue" autocomplete="off">
+      </label>
+      <div class="stats" id="stats"></div>
+      <div class="happ" id="heroApp" hidden></div>
+    </div>
+    <div class="next" id="next"><small>Next on stage</small><div class="skel"></div></div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:env(safe-area-inset-top);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.navrow{display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;flex:1}
+.tabs a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center;gap:6px}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs a i{font-style:normal;font-size:13px;background:var(--soft);color:var(--ink);border-radius:99px;padding:0 7px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px}
+.chiprow{display:flex;gap:8px;overflow-x:auto;flex:1 1 100%;padding-bottom:6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.chiprow .chip{flex:none}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=false]{opacity:.45}
+select.chip{appearance:none;padding-right:30px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:16px}
+.status{margin:0 0 8px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.skel{height:118px;border-radius:14px;background:linear-gradient(90deg,var(--soft),var(--card),var(--soft));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.clear{border:0;background:none;color:var(--accent);font-weight:600;min-height:40px;font-size:14px}
+</style>
+<nav class="bar" aria-label="Views">
+  <div class="wrap navrow"><div class="tabs" id="tabs">
+    <a href="#list" data-v="list">Upcoming</a>
+    <a href="#calendar" data-v="calendar">Calendar</a>
+    <a href="#places" data-v="places">By location</a>
+    <a href="#mine" data-v="mine">My events <i id="savedN">0</i></a>
+    <a href="#manage" data-v="manage" id="manageTab" hidden>Manage</a>
+    <button class="tabc" type="button" data-contact="">Contact</button>
+  </div>
+  <button class="join" id="joinBtn" type="button" data-signin="signup" hidden><span class="jl">Create free account</span><span class="js">Join free</span></button>
+  <button class="acct" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="amenu" aria-expanded="false" aria-label="Your account"><b id="acctI">?</b><span id="acctE"></span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+<style>
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 6px}
+.fbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
+.fbtn i{font-style:normal;background:var(--accent);color:#fff;border-radius:99px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+.fbtn i:empty{display:none}
+.natb[aria-pressed=true]{background:#b07800;border-color:#b07800;color:#fff}
+.natb span{font-size:12px;opacity:.8}
+.rc{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+.rc b{color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:6px}
+.pills:empty{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13px;font-weight:600;padding:0 4px 0 12px;min-height:34px;max-width:100%}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill button{border:0;background:none;width:28px;height:28px;border-radius:50%;font-size:16px;line-height:1;color:var(--muted)}
+.pill button:hover{background:var(--line);color:var(--ink)}
+</style>
+  <div class="filters fbar" id="filters">
+    <button class="fbtn" id="openF" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <i id="fCount"></i></button>
+    <button class="chip natb" id="qNat" type="button" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v3a5 5 0 0 1-4 4.9V14h3v2H8v-2h3v-3.1A5 5 0 0 1 7 6zM4 4h2v2a3 3 0 0 0 1 2.2L5.7 9.6A5 5 0 0 1 4 6zm16 0v2a5 5 0 0 1-1.7 3.6L17 8.2A3 3 0 0 0 18 6V4zM8 18h8v3H8z"/></svg>Nationals <span id="natN"></span></button>
+    <select class="chip" id="qState" aria-label="State or country"></select>
+    <select class="chip" id="qWhen" aria-label="When"></select>
+    <select class="chip" id="qOrg" aria-label="Competition"></select>
+    <span class="rc" id="rc"></span>
+    <button class="clear" id="clear" type="button">Clear all</button>
+  </div>
+  <div class="pills" id="pills" aria-label="Active filters"></div>
+  <p class="status" id="status" hidden></p>
+
+<style>
+.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.mhead h2{font:400 30px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+.mhead span{color:var(--muted);font-size:14px;white-space:nowrap}
+@media(max-width:520px){.mhead{flex-wrap:wrap}.mhead span{white-space:normal}}
+.stubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.stub{display:grid;grid-template-columns:88px minmax(0,1fr);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;width:100%;transition:transform .15s}
+.stub:hover{transform:translateY(-2px)}
+.stub{color:var(--ink)}
+.sd{background:var(--bc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;position:relative}
+.sd::after{content:"";position:absolute;right:-6px;top:0;bottom:0;width:12px;background:radial-gradient(circle at 6px 8px,var(--card) 4px,transparent 4.5px) 0 0/12px 16px repeat-y}
+.sd b{font:400 40px/1 Anton,Impact,sans-serif}
+.sd span{font-size:13px;font-weight:700;text-transform:uppercase}
+.sd em{font-style:normal;font-size:12px;opacity:.9;white-space:nowrap}
+.sb{padding:12px 14px 12px 18px;display:flex;flex-direction:column;gap:2px}
+.sb .org{font-size:13px;font-weight:700;color:var(--bc2)}
+.sb .city{font-weight:700;font-size:19px;line-height:1.2}
+.sb .ven{color:var(--muted);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.tag.w{background:#ffe2a8;color:#5a3a00}
+.tag.n{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.tag.when{margin-left:auto;background:none;color:var(--muted);padding:0}
+.star{width:20px;height:20px;flex:none}
+.empty{text-align:center;padding:60px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+</style>
+  <section id="vList"></section>
+
+<style>
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.calh h2{font:400 30px/1 Anton,Impact,sans-serif;margin:0}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:20px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;color:var(--muted);font-weight:600;text-align:center;padding-bottom:4px}
+.day{min-height:92px;border-radius:10px;background:var(--bg);border:1.5px solid transparent;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.day.out{opacity:.35}
+.day.today{border-color:var(--accent)}
+.day.sel{border-color:var(--ink);background:var(--soft)}
+.day .n{font-size:13px;font-weight:700}
+.ev{font-size:12px;line-height:1.25;border-radius:4px;padding:2px 5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:12px;color:var(--muted)}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%}
+@media(max-width:600px){.day{min-height:52px;padding:4px}.ev,.more{display:none}.dots{display:flex}.cal{padding:10px}}
+.dayList h3{font-size:18px;margin:22px 0 10px}
+.dpop{position:fixed;z-index:15;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003;padding:8px;width:min(330px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto}
+.dpop h4{margin:4px 6px 6px;font-size:14px}
+.pe{display:grid;grid-template-columns:10px minmax(0,1fr);gap:8px;align-items:start;width:100%;text-align:left;border:0;background:none;color:inherit;padding:7px 6px;border-radius:8px;font:inherit;font-size:14px;line-height:1.35}
+.pe:hover,.pe:focus-visible{background:var(--soft)}
+.pe i{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.pe small{display:block;color:var(--muted);font-size:13px}
+</style>
+  <section id="vCal" hidden></section>
+
+<style>
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.pl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pl b{font-size:17px}
+.pl .c{font:400 28px/1 Anton,Impact,sans-serif;color:var(--accent)}
+.pl .cities{font-size:14px;color:var(--muted)}
+.pl .meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;display:flex}
+</style>
+  <section id="vPlaces" hidden></section>
+<style>
+.badge{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;line-height:1.5}
+.badge.go{background:#0f7b4a;color:#fff}
+.badge.want{color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);min-height:44px;padding:0 16px;font-weight:600;font-size:15px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true][data-st=going]{background:#0f7b4a;color:#fff}
+.seg button[aria-pressed=true][data-st=want]{background:var(--accent);color:#fff}
+.planrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.planrow small{font-size:13px;color:var(--muted);font-weight:600}
+.reg{justify-content:center;font-size:16px;min-height:50px}
+.studio{margin:-4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
+.studio b{color:var(--ink);font-weight:600}
+.ask{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px}
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.mt{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:44px}
+.mt b{font:400 32px/1 Anton,Impact,sans-serif}
+.mt span{font-size:13px;color:var(--muted);font-weight:600}
+.mt.go b{color:#0f7b4a}
+.mt.want b{color:var(--accent)}
+.mt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media(max-width:520px){.mtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mt.nx{grid-column:1/-1}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.ev.want{background:transparent!important;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--bcol)}
+.dots i.h{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--bcol)}
+.mrows{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;align-items:stretch}
+.mrow.want{border-style:dashed;border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.md{background:var(--bc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px}
+.mrow.want .md{background:transparent;color:var(--bc2);box-shadow:inset -1.5px 0 0 color-mix(in srgb,var(--bc) 40%,transparent)}
+.md b{font:400 32px/1 Anton,Impact,sans-serif}
+.md span{font-size:12px;font-weight:700;text-transform:uppercase}
+.md em{font-style:normal;font-size:12px;white-space:nowrap}
+.mi{border:0;background:none;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font:inherit}
+.mi .org{font-size:13px;font-weight:700;color:var(--bc2)}
+.mi .city{font-weight:700;font-size:18px;line-height:1.2}
+.mi .ven{color:var(--muted);font-size:14px}
+.ma{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 12px 10px 0}
+.ma .sm{white-space:nowrap;text-align:center;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.ma .lk{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-width:600px){.mrow{grid-template-columns:64px minmax(0,1fr)}.ma{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;padding:0 12px 12px}}
+</style>
+  <section id="vMine" hidden></section>
+
+<style>
+.upd{border:2px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+.uout{display:flex;flex-direction:column;gap:10px}
+.uout:empty{display:none}
+.usum{display:flex;flex-direction:column;gap:8px}
+.uchips{display:flex;flex-wrap:wrap;gap:8px}
+.uc{border-radius:999px;background:var(--soft);padding:4px 12px;font-size:14px}
+.uc b{font-size:16px}
+.uc.add{background:color-mix(in srgb,#1f9d55 16%,var(--card))}
+.uc.ch{background:color-mix(in srgb,#d08a00 18%,var(--card))}
+.uc.rm{background:color-mix(in srgb,#c4122f 14%,var(--card))}
+.ul{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.ul summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.ul summary i{font-style:normal;background:var(--soft);border-radius:99px;padding:0 8px;font-size:13px}
+.ul ul{margin:0 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.uchg{display:block;color:var(--muted);font-size:13px}
+.uchg s{opacity:.8}
+.panel label.tg{flex-direction:row;align-items:center;gap:12px;font-weight:500;font-size:15px}
+.panel label.tg input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--accent)}
+.uwarn{margin:0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,#d08a00 18%,var(--card));font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.mgrid .panel{margin-top:0}
+.panel h2{font:400 26px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+.panel h3{font-size:17px;margin:6px 0 0}
+.panel label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.panel input,.panel select,.panel textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:400;width:100%}
+.panel textarea{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.panel input[type=color]{padding:4px;width:64px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.err{color:#c4122f;font-size:14px;margin:0;min-height:0}
+.err:empty{display:none}
+.panel label[hidden],.panel [hidden]{display:none} .s22 iframe{display:block;width:100%;height:min(460px,62vh);border:0;border-radius:12px;background:var(--card)} .gl .d{font-size:13px;white-space:normal} .gl .d.on{color:#1a7f37} .gl .d.wait{color:#9a6700} .gl .d.off{color:var(--muted)} .gl .w{word-break:break-all} #gMsg:empty{display:none} .mh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rows{display:flex;flex-direction:column}
+.r{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.r .d{font-weight:700;white-space:nowrap;font-size:14px}
+.r .w{display:flex;flex-direction:column}
+.r .w small{color:var(--muted);font-size:13px}
+.r .b{display:flex;gap:6px}
+.sm{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.sm.danger{background:#c4122f;border-color:#c4122f;color:#fff}
+.sm:disabled{opacity:.4;cursor:not-allowed}
+.dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr) auto}.r .d{grid-column:1/-1}}
+</style>
+  <section id="vManage" hidden>
+    <div class="panel upd" id="updPanel">
+      <div class="mh"><h2>Apply Claude's update</h2><span class="note">Checked twice a day</span></div>
+      <p class="note" style="margin:0">Claude checks every organizer's site and sends you an update file with what's new, what changed and what was cancelled. Choose the file, or paste its text. You'll see every change before anything is saved.</p>
+      <div class="acts"><button class="btn p" type="button" id="updPick">Choose update file</button><button class="btn" type="button" id="updPasteT">Paste instead</button><input type="file" id="updFile" accept=".json,application/json,text/plain" hidden></div>
+      <label for="updText" id="updTextL" hidden>Update text<textarea id="updText" rows="5" placeholder='{"stagefinder_update": 2, ...}'></textarea></label>
+      <div id="updOut" class="uout"></div>
+    </div>
+    <div class="panel" id="giftPanel">
+      <div class="mh"><h2>Give free Plus</h2><span class="note">For testers and friends</span></div>
+      <p class="note" style="margin:0">Type their email. If they already have an account, Plus switches on right away. If not, it switches on by itself when they sign up with that email. People who pay for Plus are never changed.</p>
+      <form id="giftForm" autocomplete="off" novalidate>
+        <div class="two">
+          <label for="gEmail">Email<input type="email" id="gEmail" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="tester@example.com" maxlength="200"></label>
+          <label for="gLen">Plus until<select id="gLen"><option value="2027-07-31" selected>July 31, 2027</option><option value="none">No end date</option><option value="date">Another date…</option></select></label>
+        </div>
+        <div class="two">
+          <label for="gNote">Note (only editors see it)<input id="gNote" maxlength="80" placeholder="Tester"></label>
+          <label for="gUntil" id="gUntilL" hidden>Last day of Plus<input type="date" id="gUntil"></label>
+        </div>
+        <p class="err" id="gErr" role="alert"></p>
+        <div class="acts"><button class="btn p" type="submit" id="gGo">Give Plus</button></div>
+      </form>
+      <p class="status" id="gMsg" role="status" style="margin:0"></p>
+      <div class="mh"><h3 id="gCount">Free Plus</h3><button class="sm" type="button" id="gRefresh">Refresh</button></div>
+      <div class="rows gl" id="gList"><p class="note">Loading…</p></div>
+    </div>
+    <div class="panel" id="adPanel">
+      <div class="mh"><h2 id="adCount">Advertising inquiries</h2><button class="sm" type="button" id="adRefresh">Refresh</button></div>
+      <p class="note" style="margin:0">From the form at <a href="advertise" target="_blank" rel="noopener">stagefinderdance.com/advertise</a>. Each one is also emailed to you; reply to that email to answer them.</p>
+      <div class="rows gl" id="adList"><p class="note">Loading…</p></div>
+    </div>
+    <div class="panel" id="weeklyPanel">
+      <div class="mh"><h2>Weekly email</h2><span class="note">Mondays, 6 am Arizona time</span></div>
+      <p class="note" style="margin:0">Every Monday each family gets their next saved events, events added that week and events coming up in their state. Anyone can switch it off in their account menu or with the link at the bottom of each email. The test goes only to you, built from your own calendar.</p>
+      <div class="acts"><button class="btn p" type="button" id="wkTest">Send me a test</button></div>
+      <p class="status" id="wkMsg" role="status" style="margin:0"></p>
+    </div>
+    <div class="mgrid">
+      <form class="panel" id="evForm" autocomplete="off" novalidate>
+        <h2 id="evTitle">Add an event</h2>
+        <label for="eOrg">Organizer<select id="eOrg"></select></label>
+        <div class="two"><label for="eStart">First day<input type="date" id="eStart"></label><label for="eEnd">Last day<input type="date" id="eEnd"></label></div>
+        <div class="two"><label for="eCity">City<input id="eCity" maxlength="80"></label><label for="eReg">State or country<select id="eReg"></select></label></div>
+        <label for="eVen">Venue<input id="eVen" maxlength="140" placeholder="Leave blank if not announced yet"></label>
+        <label for="eLink">Sign-up link for this event<input id="eLink" type="url" maxlength="400" placeholder="https://  (optional: the organizer's sign-up page is used if blank)"></label>
+        <div class="two"><label for="eKind">Type<select id="eKind"></select></label><label for="eNote">Note<input id="eNote" maxlength="40" placeholder="Waitlist, Sold out, New city"></label></div>
+        <p class="err" id="evErr"></p>
+        <div class="acts"><button class="btn p" type="submit" id="evSave">Add event</button><button class="btn" type="button" id="evCancel" hidden>Cancel editing</button></div>
+      </form>
+      <div class="panel">
+        <h2>Paste a tour</h2>
+        <p class="note" style="margin:0">One event per line. Separate fields with a tab or a | in this order: organizer, first day, last day, city, state, venue, type, note, sign-up link. Write dates as 2027-03-12. The organizer can be its short name, like JUMP. Venue, type, note and link can be left off. You can paste straight from a spreadsheet.</p>
+        <label for="bulk">Events to add<textarea id="bulk" rows="7" placeholder="JUMP | 2027-06-04 | 2027-06-06 | Tampa | FL | Tampa Convention Center | Convention"></textarea></label>
+        <p class="note" id="bulkMsg" style="margin:0"></p>
+        <div class="acts"><button class="btn p" type="button" id="bulkGo">Check lines</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="mh"><h2>Organizers</h2><span class="note" id="orgCount"></span></div>
+      <div class="rows" id="orgList"></div>
+      <form id="orgForm" autocomplete="off" novalidate style="display:flex;flex-direction:column;gap:10px">
+        <h3 id="orgTitle">Add an organizer</h3>
+        <div class="two"><label for="oName">Full name<input id="oName" maxlength="80" placeholder="Showstopper Dance Competition"></label><label for="oShort">Short name for buttons<input id="oShort" maxlength="20" placeholder="Showstopper"></label></div>
+        <div class="two"><label for="oParent">Company or parent brand<input id="oParent" maxlength="80"></label><label for="oUrl">Official website<input id="oUrl" type="url" maxlength="300" placeholder="https://"></label></div>
+        <label for="oReg">Sign-up page<input id="oReg" type="url" maxlength="400" placeholder="https://  (optional: the website is used if blank)"></label>
+        <label for="oGroup">Section<select id="oGroup"><option value="conv">Dance Conventions</option><option value="team">Dance Teams (high school and college)</option></select></label>
+        <label for="oColor" style="flex-direction:row;align-items:center;gap:10px">Colour<input id="oColor" type="color" value="#7a0c26"></label>
+        <p class="err" id="orgErr"></p>
+        <div class="acts"><button class="btn p" type="submit" id="orgSave">Add organizer</button><button class="btn" type="button" id="orgCancel" hidden>Cancel editing</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="mh"><h2 id="allTitle">All events</h2><span id="pastLine" class="note"></span></div>
+      <p class="note" style="margin:0">Uses the search box and filters above.</p>
+      <div class="rows" id="allList"></div>
+    </div>
+  </section>
+
+<style>
+.foot{margin:48px 0 32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.foot a{color:var(--accent)}
+.appbadge{display:inline-block;vertical-align:middle;line-height:0}.appbadge img{height:44px;width:auto}.appbadge .appbadge-t{display:inline-block;line-height:1.2;background:#000;color:#fff;border-radius:9px;padding:9px 14px;font-weight:600;font-size:14px}#getApp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#getApp[hidden]{display:none}.aapp{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:#f5d9df}
+</style>
+  <footer class="foot">
+    Dates come from each organizer's published schedule. Organizers move dates and venues, so confirm on the official site before you book.
+    <span id="srcs"></span>
+    <span class="fc">Missing a competition or spotted a mistake? <button class="clear" type="button" data-contact="">Contact us</button></span>
+    <span class="fc" id="getApp" hidden></span>
+    <span class="fc"><a href="support.html">Help</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="advertise">Advertise with us</a></span>
+  </footer>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);color:var(--ink);border-radius:20px;width:min(100%,560px);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 20px 60px #0007}
+@media(min-width:700px){.ov{align-items:center}}
+.sh{background:var(--bc);color:#fff;padding:22px 22px 18px;position:relative}
+.sh small{font-weight:700;font-size:13px;opacity:.92}
+.sh h2{font:400 40px/1.02 Anton,Impact,sans-serif;margin:6px 0 4px}
+.sh .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#0003;color:#fff;font-size:22px}
+.sbody{padding:18px 22px 22px;display:grid;gap:14px}
+.plusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.plusbar b{display:block}
+.plusbar span{font-size:14px;color:var(--muted)}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.dchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
+.dchip i{width:10px;height:10px;border-radius:50%;background:var(--dc,var(--ink))}
+.dchip[aria-pressed=true]{border-color:var(--dc,var(--ink));box-shadow:inset 0 0 0 1px var(--dc,var(--ink));background:color-mix(in srgb,var(--dc,var(--ink)) 12%,var(--card))}
+.whos{display:flex;flex-wrap:wrap;gap:6px}
+.tag.dt{background:color-mix(in srgb,var(--dc) 16%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--dc)}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.plist li{display:grid;gap:2px}
+.plist span{color:var(--muted);font-size:15px}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prices div{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.prices b{display:block;font:400 30px/1 Anton,Impact,sans-serif}
+.prices span{font-size:13px;color:var(--muted)}
+.drow{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.drow i{width:14px;height:14px;border-radius:50%}
+.drow.add{grid-template-columns:minmax(0,1fr) auto auto}
+.cform .drow select{width:auto}
+.alerts{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.alerts .tg{font-size:15px;font-weight:600}
+.alerts select{display:block;width:100%;margin-top:4px;font-size:16px;min-height:44px;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.food{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.food h3{font-size:17px;margin:0}
+.food .acts .btn{font-size:14px;min-height:40px;padding:0 14px}
+.food .btn.dd{background:#eb1700;border-color:#eb1700;color:#fff}
+.pack{display:block}.pack>*+*{margin-top:8px}.pack summary{cursor:pointer;list-style:none;width:fit-content}.pack summary::-webkit-details-marker{display:none}.pack summary::marker{content:''}.pack[open] summary{background:var(--accent);border-color:var(--accent);color:#fff}
+.food .btn.ue{background:#000;border-color:#000;color:#fff}
+.cform label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.cform input,.cform select,.cform textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:400;width:100%}
+.cform input,.cform select,.cform textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:400;width:100%}
+.cto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.cto b{overflow-wrap:anywhere}
+.tabs .tabc{flex:none;border:0;background:none;color:var(--accent);font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;margin-left:auto}
+.fc{display:block;margin-top:8px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:15px}
+.row dt{color:var(--muted);font-weight:600}
+.row dd{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{font-size:13px;color:var(--muted)}
+.toast button{margin-left:12px;border:0;background:none;color:var(--accent);font-weight:700;min-height:32px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:30}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div></div>
+<style>
+.fsheet{display:flex;flex-direction:column;max-width:600px;height:min(92vh,860px)}
+.fh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.fh h2{font:400 30px/1 Anton,Impact,sans-serif;margin:0}
+.fh button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:22px}
+.fb{overflow:auto;padding:8px 20px 16px;flex:1}
+.fb section{padding:14px 0;border-bottom:1px solid var(--line)}
+.fb section:last-child{border-bottom:0}
+.fb h3{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fb h3 small{font-size:13px;color:var(--muted);font-weight:600}
+.fb input[type=search],.fb input[type=date]{font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.fb label.d{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600}
+.presets button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cl{max-height:236px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.ck{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:44px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.ck:first-child{border-top:0}
+.ck input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.ck .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck .ct{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ck.zero{opacity:.45}
+.cg{font-size:12px;font-weight:700;color:var(--muted);padding:8px 12px 4px;background:var(--soft)}
+.mini{display:flex;gap:12px;margin-top:6px}
+.mini button{border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;min-height:36px;padding:0}
+.tg{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--accent)}
+.ff{display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.ff .btn{flex:1;justify-content:center}
+</style>
+<div class="ov" id="fov" hidden><div class="sheet fsheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <div class="fh"><h2 id="fTitle">Filters</h2><button type="button" data-fclose aria-label="Close filters">×</button></div>
+  <div class="fb">
+    <section><h3>Search<small>Competition, city, venue or note</small></h3><input type="search" id="fQ" placeholder="e.g. Phoenix, Hyatt, waitlist, KAR" autocomplete="off"></section>
+    <section><h3>Dates<small id="dSel">Any time</small></h3>
+      <div class="two"><label class="d" for="fFrom">From<input type="date" id="fFrom"></label><label class="d" for="fTo">To<input type="date" id="fTo"></label></div>
+      <div class="presets" id="presets"></div></section>
+    <section><h3>Competition<small id="oSel">Any</small></h3><input type="search" id="oSearch" placeholder="Find a competition" autocomplete="off"><div class="cl" id="oList"></div><div class="mini"><button type="button" data-none="orgs">Clear competitions</button></div></section>
+    <section><h3>State or country<small id="rSel">Anywhere</small></h3><input type="search" id="rSearch" placeholder="Find a state or country" autocomplete="off"><div class="cl" id="rList"></div><div class="mini"><button type="button" data-none="regs">Clear states</button></div></section>
+    <section><h3>Event type<small id="kSel">Any</small></h3><div class="cl" id="kList" style="max-height:none"></div></section>
+    <section><h3>Availability</h3>
+      <label class="tg" for="fOpen"><input type="checkbox" id="fOpen">Hide sold-out and waitlisted events</label>
+      <label class="tg" for="fVen"><input type="checkbox" id="fVen">Only events with a venue posted</label>
+      <label class="tg" for="fLink"><input type="checkbox" id="fLink">Only events with their own sign-up page</label>
+      <label class="tg" for="fMine"><input type="checkbox" id="fMine">Hide events already in My events</label></section>
+  </div>
+  <div class="ff"><button class="btn" type="button" id="fReset">Clear all</button><button class="btn p" type="button" data-fclose id="fShow">Show events</button></div>
+</div></div>
+<div class="dpop" id="dpop" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>Undo</button></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const K={reg:'Regional',conv:'Convention + competition',nat:'Nationals / finals',inv:'Invitational',cruise:'Cruise competition',champ:'Championship'};
+const KW={regional:'reg',reg:'reg',competition:'reg',convention:'conv',conv:'conv',workshop:'conv',nationals:'nat',national:'nat',finals:'nat',final:'nat',nat:'nat',invitational:'inv',inv:'inv',cruise:'cruise',championship:'champ',champ:'champ'};
+const RL={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington DC',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',PR:'Puerto Rico',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',
+  AB:'Alberta, Canada',BC:'British Columbia, Canada',MB:'Manitoba, Canada',ON:'Ontario, Canada',QC:'Quebec, Canada',NS:'Nova Scotia, Canada',
+  NL:'Nuevo León, Mexico',CDMX:'Mexico City, Mexico',BG:'Bulgaria',FRA:'France',ENG:'England, UK',SCT:'Scotland, UK',WLS:'Wales, UK',IE:'Ireland',AUS:'Australia',ITA:'Italy',ESP:'Spain'};
+const US=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(pd(s));
+function pd(s){const[a,b,c]=String(s).split('-').map(Number);const d=new Date(a,b-1,c);return d.getFullYear()===a&&d.getMonth()===b-1&&d.getDate()===c?d:new Date(NaN)}
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(String(c))?c:'#777777';
+const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'x';
+const rLabel=r=>RL[r]||r;
+
+// ---- state ----
+let RAW=[],SEC='conv';try{if(localStorage.getItem('sf-sec')==='team')SEC='team'}catch(e){}
+let B={},ALL=[],E=[],byId={},db=null,sb=null,canEdit=false,uid=null,me=null,chan=null,guest=false;
+let gotOrgs=false,gotEvents=false,failed='';
+const F={q:'',orgs:new Set(),regs:new Set(),kinds:new Set(),from:'',to:'',open:false,ven:false,link:false,mine:false};
+try{const m=JSON.parse(localStorage.getItem('sf-filters3')||'null');if(m){for(const k of ['orgs','regs','kinds'])F[k]=new Set(Array.isArray(m[k])?m[k].filter(v=>typeof v==='string'):[]);for(const k of ['from','to'])F[k]=typeof m[k]==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m[k])?m[k]:'';for(const k of ['open','ven','link','mine'])F[k]=!!m[k]}}catch(e){}
+const saveF=()=>{try{localStorage.setItem('sf-filters3',JSON.stringify({orgs:[...F.orgs],regs:[...F.regs],kinds:[...F.kinds],from:F.from,to:F.to,open:F.open,ven:F.ven,link:F.link,mine:F.mine}))}catch(e){}};
+const activeCount=()=>(F.orgs.size?1:0)+(F.regs.size?1:0)+(F.kinds.size?1:0)+(F.from||F.to?1:0)+(F.open?1:0)+(F.ven?1:0)+(F.link?1:0)+(F.mine?1:0)+(F.q?1:0);
+const cleanPlan=o=>{const r={};if(o&&typeof o==='object')for(const[k,v] of Object.entries(o)){if(v&&(v.s==='going'||v.s==='want'))r[k]={s:v.s,t:Number(v.t)||0,w:Array.isArray(v.w)?v.w.filter(x=>typeof x==='string'):[]}}return r};
+let plan={},planLocalOnly=false,promptFor=null;
+let isPlus=false,schemaPlus=false,schemaAlerts=false,alertsOn=true,alertRegion='',DANCERS=[],DID={},mineD='all';
+const persistLocal=()=>{if(!uid)return;try{localStorage.setItem('sf-plan-'+uid,JSON.stringify(plan))}catch(e){}};
+const st=id=>plan[id]?plan[id].s:null;
+
+const org=x=>B[x.b]||{n:x.b,s:x.b,o:'',u:'',c:'#777777'};
+const place=x=>x.city+', '+(US.has(x.reg)?x.reg:rLabel(x.reg));
+const range=x=>{const a=x.s,b=x.e;if(+a===+b)return MO[a.getMonth()]+' '+a.getDate();if(a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear())return MO[a.getMonth()]+' '+a.getDate()+'–'+b.getDate();return MO[a.getMonth()]+' '+a.getDate()+' – '+MO[b.getMonth()]+' '+b.getDate()};
+const wd=x=>+x.s===+x.e?WD[x.s.getDay()]:WD[x.s.getDay()]+'–'+WD[x.e.getDay()];
+const until=x=>{const d=Math.round((x.s-today)/864e5);if(d<=0)return 'Happening now';if(d===1)return 'Tomorrow';if(d<60)return 'In '+d+' days';return 'In '+Math.round(d/7)+' weeks'};
+const regUrl=x=>okUrl(x.raw&&x.raw.signup)||org(x).r||org(x).u;
+const regLabel=x=>okUrl(x.raw&&x.raw.signup)?'Sign up for this event':'Sign up on '+org(x).s+'\'s site';
+const badge=id=>{const s=st(id);return s==='going'?'<span class="badge go">Signed up</span>':s==='want'?'<span class="badge want">Want to go</span>':''};
+const noVenue=v=>!v||/pending|announced|organizer/i.test(v);
+
+function parseOrgs(snap){const o={};snap.docs.forEach(d=>{const v=d.data()||{};o[d.id]={n:String(v.name||d.id),s:String(v.short||v.name||d.id),o:String(v.parent||''),u:okUrl(v.url),r:okUrl(v.signup),c:okColor(v.color),g:v.group==='team'?'team':'conv',order:Number.isFinite(v.order)?v.order:999}});B=o;applySec()}
+function parseEvents(snap){const out=[];snap.docs.forEach(d=>{const v=d.data()||{};if(!isDate(v.start))return;const s=pd(v.start);let e=isDate(v.end)?pd(v.end):s;if(e<s)e=s;
+  out.push({id:d.id,b:String(v.org||''),s,e,city:String(v.city||'Unknown city'),reg:String(v.region||''),ven:String(v.venue||''),k:K[v.kind]?v.kind:'reg',note:String(v.note||''),raw:v})});
+  RAW=out.sort((a,b)=>a.s-b.s||a.city.localeCompare(b.city));byId=Object.fromEntries(RAW.map(x=>[x.id,x]));applySec()}
+const secOf=k=>B[k]&&B[k].g==='team'?'team':'conv';
+function applySec(){ALL=RAW.filter(x=>secOf(x.b)===SEC);E=ALL.filter(x=>x.e>=today)}
+const orgKeys=()=>Object.keys(B).filter(k=>secOf(k)===SEC).sort((a,b)=>B[a].order-B[b].order||B[a].n.localeCompare(B[b].n));
+
+const isFull=x=>/sold out|waitlist|wait list/i.test(x.note);
+function matchEx(x,skip){
+  if(skip!=='orgs'&&F.orgs.size&&!F.orgs.has(x.b))return false;
+  if(skip!=='regs'&&F.regs.size&&!F.regs.has(x.reg))return false;
+  if(skip!=='kinds'&&F.kinds.size&&!F.kinds.has(x.k))return false;
+  if(skip!=='dates'){if(F.from&&x.e<pd(F.from))return false;if(F.to&&x.s>pd(F.to))return false}
+  if(F.open&&isFull(x))return false;
+  if(F.ven&&noVenue(x.ven))return false;
+  if(F.link&&!okUrl(x.raw&&x.raw.signup))return false;
+  if(F.mine&&plan[x.id])return false;
+  if(F.q){const b=org(x);const t=(b.n+' '+b.s+' '+b.o+' '+x.city+' '+rLabel(x.reg)+' '+x.reg+' '+x.ven+' '+K[x.k]+' '+x.note).toLowerCase();if(!F.q.toLowerCase().split(/\s+/).every(w=>t.includes(w)))return false}
+  return true}
+const match=x=>matchEx(x,null);
+
+const starSvg=on=>`<svg class="star" viewBox="0 0 24 24" fill="${on?'var(--accent)':'none'}" stroke="${on?'var(--accent)':'currentColor'}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`;
+const stub=x=>{const b=org(x);const tags=[`<span class="tag">${esc(K[x.k])}</span>`];
+  if(x.note)tags.push(`<span class="tag ${/wait|sold/i.test(x.note)?'w':'n'}">${esc(x.note)}</span>`);
+  tags.push(`<span class="tag when">${until(x)}</span>`);
+  return `<button class="stub" data-id="${esc(x.id)}" style="--bc:${b.c};--bc2:color-mix(in srgb,${b.c} 75%,var(--ink))" type="button">
+  <div class="sd"><span>${MO[x.s.getMonth()]}</span><b>${x.s.getDate()}</b><em>${wd(x)}</em></div>
+  <div class="sb"><div style="display:flex;justify-content:space-between;gap:8px"><span class="org">${esc(b.n)}</span>${badge(x.id)}</div>
+  <span class="city">${esc(place(x))}</span><span class="ven">${esc(noVenue(x.ven)?'Venue not posted yet':x.ven)} · ${range(x)}</span><div class="tags">${tags.join('')}</div></div></button>`};
+const emptyMsg=(t,s)=>`<div class="empty"><b>${esc(t)}</b>${s}</div>`;
+const loadingHTML='<div class="mhead"><h2>Loading the schedule</h2><span></span></div><div class="stubs">'+'<div class="skel"></div>'.repeat(6)+'</div>';
+const ready=()=>gotOrgs&&gotEvents;
+const notReady=()=>failed?emptyMsg('The schedule isn\'t available',esc(failed)):loadingHTML;
+const listHTML=(arr,emptyT,emptyS)=>{if(!arr.length)return emptyMsg(emptyT||'No competitions match',emptyS||'Try another city, month or organizer, or clear the filters.');
+  const g={};arr.forEach(x=>{const k=key(x.s).slice(0,7);(g[k]=g[k]||[]).push(x)});
+  return Object.entries(g).map(([k,xs])=>{const[y,m]=k.split('-');return `<div class="mhead"><h2>${MF[m-1]} ${y}</h2><span>${xs.length} event${xs.length>1?'s':''}</span></div><div class="stubs">${xs.map(stub).join('')}</div>`}).join('')};
+
+function renderStats(){
+  if(!ready()){$('stats').innerHTML='';return}
+  const f=E.filter(match);const cities=new Set(f.map(x=>x.city+x.reg));
+  $('stats').innerHTML=`<div><b>${f.length}</b><span>upcoming events</span></div><div><b>${cities.size}</b><span>cities</span></div><div><b>${new Set(f.map(x=>x.b)).size}</b><span>organizers</span></div>`;
+  const n=f[0]||E[0];
+  $('next').innerHTML=n?`<small>${f[0]?'Next on stage':'Next on stage (all events)'}</small><div class="stubs" style="grid-template-columns:minmax(0,1fr)">${stub(n)}</div>`:''}
+
+function renderList(){if(!ready()){$('vList').innerHTML=notReady();return}
+  $('vList').innerHTML=E.length?listHTML(E.filter(match)):emptyMsg('No events yet',canEdit?'Open <a href="#manage">Manage</a> to add the first one.':'Check back soon.')}
+
+const CAL={all:{m:null,sel:null},mine:{m:null,sel:null}};
+const CALIDX={};
+function calHTML(f,c,rowFn,mine){const S=CAL[c];
+  if(!S.m){const first=(c==='all'&&F.from&&pd(F.from)>today)?pd(F.from):(f[0]?f[0].s:today);S.m=new Date(first.getFullYear(),first.getMonth(),1)}
+  const M=S.m;const idx={};f.forEach(x=>{for(let d=new Date(x.s);d<=x.e;d.setDate(d.getDate()+1)){const k=key(d);(idx[k]=idx[k]||[]).push(x)}});CALIDX[c]=idx;
+  const start=new Date(M);start.setDate(1-start.getDay());
+  const isW=x=>mine&&st(x.id)==='want';
+  let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d);const xs=idx[k]||[];
+    const cls=['day'];if(d.getMonth()!==M.getMonth())cls.push('out');if(+d===+today)cls.push('today');if(S.sel===k)cls.push('sel');
+    cells+=`<button type="button" class="${cls.join(' ')}" data-day="${k}" data-cal="${c}" aria-label="${MF[d.getMonth()]} ${d.getDate()}, ${xs.length} events"><span class="n">${d.getDate()}</span>${xs.slice(0,2).map(x=>`<span class="ev${isW(x)?' want':''}" style="background:${org(x).c};--bcol:${org(x).c}">${esc(x.city)}</span>`).join('')}${xs.length>2?`<span class="more">+${xs.length-2} more</span>`:''}<span class="dots">${xs.slice(0,6).map(x=>`<i class="${isW(x)?'h':''}" style="background:${org(x).c};--bcol:${org(x).c}"></i>`).join('')}</span></button>`;
+    if(i===34&&new Date(start.getFullYear(),start.getMonth(),start.getDate()+35).getMonth()!==M.getMonth())break}
+  let list;if(S.sel){const xs=idx[S.sel]||[];const d=pd(S.sel);list=`<div class="dayList"><h3>${WD[d.getDay()]}, ${MF[d.getMonth()]} ${d.getDate()}: ${xs.length||'no'} event${xs.length===1?'':'s'}</h3>${rowFn(xs)}</div>`}
+  else{const mk=key(M).slice(0,7);const xs=f.filter(x=>key(x.s).slice(0,7)===mk);list=`<div class="dayList"><h3>Starting in ${MF[M.getMonth()]}: ${xs.length} event${xs.length===1?'':'s'}</h3>${rowFn(xs)}</div>`}
+  return `<div class="cal"><div class="calh"><h2>${MF[M.getMonth()]} ${M.getFullYear()}</h2><div class="nav"><button type="button" data-m="-1" data-cal="${c}" aria-label="Previous month">‹</button><button type="button" data-m="1" data-cal="${c}" aria-label="Next month">›</button></div></div><div class="grid7">${WD.map(w=>`<div class="dow">${w}</div>`).join('')}${cells}</div>${mine?'<div class="legend"><span><i style="background:#0f7b4a"></i>Signed up (solid)</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--accent)"></i>Want to go (outlined)</span></div>':''}</div>${list}`}
+const stubRows=xs=>xs.length?`<div class="stubs">${xs.map(stub).join('')}</div>`:'';
+function renderCal(){if(!ready()){$('vCal').innerHTML=notReady();return}$('vCal').innerHTML=calHTML(E.filter(match),'all',stubRows,false)}
+
+function renderPlaces(){if(!ready()){$('vPlaces').innerHTML=notReady();return}
+  const f=E.filter(match);const g={};f.forEach(x=>{(g[x.reg]=g[x.reg]||[]).push(x)});
+  const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length||rLabel(a[0]).localeCompare(rLabel(b[0])));
+  if(!rows.length){$('vPlaces').innerHTML=emptyMsg('Nothing here yet','No events match these filters.');return}
+  $('vPlaces').innerHTML=`<div class="mhead"><h2>Where the stages are</h2><span>${rows.length} states and countries</span></div><div class="places">${rows.map(([r,xs])=>{const cities=[...new Set(xs.map(x=>x.city))];const per={};xs.forEach(x=>per[x.b]=(per[x.b]||0)+1);
+    return `<button class="pl" type="button" data-reg="${esc(r)}"><div class="top"><b>${esc(rLabel(r))}</b><span class="c">${xs.length}</span></div><span class="cities">${esc(cities.join(', '))}</span><span class="meter">${Object.entries(per).map(([b,n])=>`<i style="width:${n/xs.length*100}%;background:${(B[b]||{c:'#777777'}).c}"></i>`).join('')}</span></button>`}).join('')}</div>`}
+
+let mineF='all';
+const overlap=(a,b)=>a.s<=b.e&&b.s<=a.e;
+function clash(x){const wx=whoOf(x.id);const others=E.filter(y=>y.id!==x.id&&st(y.id)==='going'&&overlap(x,y)&&shareWho(wx,whoOf(y.id)));if(!others.length)return '';return (st(x.id)==='going'?'Overlaps ':'Clashes with ')+others[0].city+(others.length>1?' +'+(others.length-1):'')}
+function mineRow(x){const s=st(x.id),b=org(x),r=regUrl(x),c=clash(x);
+  return `<div class="mrow ${s==='want'?'want':''}" style="--bc:${b.c};--bc2:color-mix(in srgb,${b.c} 75%,var(--ink))">
+  <div class="md"><span>${MO[x.s.getMonth()]}</span><b>${x.s.getDate()}</b><em>${wd(x)}</em></div>
+  <button class="mi" type="button" data-open="${esc(x.id)}"><span class="org">${esc(b.n)}</span><span class="city">${esc(place(x))}</span><span class="ven">${esc(noVenue(x.ven)?'Venue not posted yet':x.ven)} · ${range(x)}</span><span class="tags">${badge(x.id)}${whoTags(x.id)}${c?`<span class="tag w">${esc(c)}</span>`:''}<span class="tag when">${until(x)}</span></span></button>
+  <div class="ma">${s==='want'?`${r?`<a class="sm lk" href="${esc(r)}" target="_blank" rel="noopener" data-reglink="${esc(x.id)}">Sign up ↗</a>`:''}<button class="sm" type="button" data-st="going" data-id="${esc(x.id)}">I signed up</button>`:`<button class="sm" type="button" data-st="want" data-id="${esc(x.id)}">Not signed up</button>`}<button class="sm" type="button" data-st="${s}" data-id="${esc(x.id)}">Remove</button></div></div>`}
+const mineRows=xs=>xs.length?`<div class="mrows">${xs.map(mineRow).join('')}</div>`:'';
+function renderMine(){if(!uid){$('vMine').innerHTML=`<div class="guestbox"><h2>My events</h2><p>Save the events you want to go to, mark the ones you're signed up for, and see your whole season in one place. Nobody else can see it.</p><div class="acts"><button class="btn p" type="button" data-signin="signup">Create a free account</button><button class="btn" type="button" data-signin="signin">Sign in</button></div></div>`;return}
+  if(!ready()){$('vMine').innerHTML=notReady();return}
+  const mine=myUpcoming();const go=mine.filter(x=>st(x.id)==='going'),want=mine.filter(x=>st(x.id)==='want');
+  const where='Private to you. Nobody else can see it.';
+  const head=`<div class="mhead"><h2>My events</h2><span>${where}</span></div>`;
+  if(!mine.length){$('vMine').innerHTML=head+plusBar()+emptyMsg('No saved events yet','Open any competition and choose <b style="display:inline;font-size:inherit">Want to go</b> or <b style="display:inline;font-size:inherit">I\'m signed up</b>. It will show up here.');return}
+  const byD=xs=>mineD==='all'?xs:xs.filter(x=>whoOf(x.id).includes(mineD));const shown=byD(mineF==='going'?go:mineF==='want'?want:mine);const nx=go[0];
+  const soon=want.filter(x=>(x.s-today)/864e5<=42).length;
+  const tiles=`<div class="mtiles"><button type="button" class="mt go" data-mf="going" aria-pressed="${mineF==='going'}"><b>${go.length}</b><span>Signed up</span></button><button type="button" class="mt want" data-mf="want" aria-pressed="${mineF==='want'}"><b>${want.length}</b><span>Want to go</span></button><div class="mt nx"><b>${nx?esc(until(nx)):'None yet'}</b><span>${nx?'until '+esc(place(nx)):'Nothing signed up yet'}</span></div></div>`;
+  const hint=soon?`<p class="status">${soon} competition${soon===1?'':'s'} you want to go to start${soon===1?'s':''} within six weeks. Ask your studio about entering before ${soon===1?'it fills':'they fill'} up.</p>`:want.length?'<p class="status">Entries usually go through your dance studio. Share the Sign up link with your studio director.</p>':'';
+  const filt=mineF==='all'?'':`<p class="note" style="margin:0 0 8px">Showing ${mineF==='going'?'signed up':'want to go'} only. <button class="clear" type="button" data-mf="${mineF}">Show both</button></p>`;
+  const g={};shown.forEach(x=>{const k=key(x.s).slice(0,7);(g[k]=g[k]||[]).push(x)});
+  const list=Object.entries(g).map(([k,xs])=>{const[y,m]=k.split('-');return `<div class="mhead"><h2>${MF[m-1]} ${y}</h2><span>${xs.length} event${xs.length>1?'s':''}</span></div>${mineRows(xs)}`}).join('');
+  $('vMine').innerHTML=head+plusBar()+tiles+hint+filt+calHTML(shown,'mine',mineRows,true)+(list||emptyMsg('Nothing in this group','Tap the tile again to show everything.'))}
+
+const fmtD=s=>{const d=pd(s);return MO[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==today.getFullYear()?', '+d.getFullYear():'')};
+function datePresets(){const out=[];const add=(id,label,f,t)=>out.push({id,label,f:key(f),t:key(t)});
+  const d30=new Date(today);d30.setDate(d30.getDate()+30);add('30','Next 30 days',today,d30);
+  const d90=new Date(today);d90.setDate(d90.getDate()+90);add('90','Next 3 months',today,d90);
+  const fri=new Date(today);fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7));const sun=new Date(fri);sun.setDate(fri.getDate()+2);add('wk','This weekend',fri,sun);
+  const months=[...new Set(E.map(x=>key(x.s).slice(0,7)))].sort();
+  months.forEach(m=>{const[y,n]=m.split('-').map(Number);add('m'+m,MO[n-1]+(y!==today.getFullYear()?' '+y:''),new Date(y,n-1,1),new Date(y,n,0))});
+  return out}
+function whenLabel(){if(!F.from&&!F.to)return 'Any time';const p=datePresets().find(p=>p.f===F.from&&p.t===F.to);if(p)return p.label;return (F.from?fmtD(F.from):'Any')+' – '+(F.to?fmtD(F.to):'later')}
+function renderChips(){
+  const ks=orgKeys();
+  // quick selects in the bar
+  const regsAll=[...new Set(E.map(x=>x.reg))].sort((a,b)=>rLabel(a).localeCompare(rLabel(b)));
+  $('qState').innerHTML=`<option value="">Anywhere</option>`+(F.regs.size>1?`<option value="__multi" selected>${F.regs.size} states</option>`:'')+regsAll.map(r=>`<option value="${esc(r)}">${esc(rLabel(r))}</option>`).join('');
+  $('qState').value=F.regs.size===1?[...F.regs][0]:F.regs.size>1?'__multi':'';
+  const pres=datePresets();const cur=pres.find(p=>p.f===F.from&&p.t===F.to);
+  $('qWhen').innerHTML=`<option value="">Any time</option>`+((F.from||F.to)&&!cur?`<option value="__custom">${esc(whenLabel())}</option>`:'')+pres.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join('');
+  $('qWhen').value=cur?cur.id:(F.from||F.to)?'__custom':'';
+  $('qOrg').innerHTML=`<option value="">All competitions</option>`+(F.orgs.size>1?`<option value="__multi">${F.orgs.size} competitions</option>`:'')+ks.map(k=>`<option value="${esc(k)}">${esc(B[k].n)}</option>`).join('');
+  $('qOrg').value=F.orgs.size===1?[...F.orgs][0]:F.orgs.size>1?'__multi':'';
+  const natOnly=F.kinds.size===1&&F.kinds.has('nat');$('qNat').setAttribute('aria-pressed',natOnly);$('natN').textContent=E.filter(x=>x.k==='nat').length;
+  // count, badge, pills
+  const n=E.filter(match).length,ac=activeCount();
+  $('rc').innerHTML=`<b>${n}</b> of ${E.length} events`;
+  $('fCount').textContent=ac?ac:'';$('clear').hidden=!ac;
+  const pills=[];const names=(set,fn)=>{const a=[...set].map(fn);return a.slice(0,2).join(', ')+(a.length>2?' +'+(a.length-2):'')};
+  if(F.q)pills.push(['q','Search: '+F.q]);
+  if(F.from||F.to)pills.push(['dates',whenLabel()]);
+  if(F.orgs.size)pills.push(['orgs',names(F.orgs,k=>B[k]?B[k].s:k)]);
+  if(F.regs.size)pills.push(['regs',names(F.regs,r=>US.has(r)?r:rLabel(r))]);
+  if(F.kinds.size)pills.push(['kinds',names(F.kinds,k=>K[k])]);
+  if(F.open)pills.push(['open','Open spots only']);
+  if(F.ven)pills.push(['ven','Venue posted']);
+  if(F.link)pills.push(['link','Own sign-up page']);
+  if(F.mine)pills.push(['mine','Not in My events']);
+  $('pills').innerHTML=pills.map(([k,l])=>`<span class="pill"><span>${esc(l)}</span><button type="button" data-unpill="${k}" aria-label="Remove filter: ${esc(l)}">×</button></span>`).join('');
+  if(!$('fov').hidden)renderPanel();
+  $('srcs').innerHTML=ks.length?'Official sites: '+ks.filter(k=>B[k].u).map(k=>`<a href="${esc(B[k].u)}" target="_blank" rel="noopener">${esc(B[k].s)}</a>`).join(', ')+'.':''}
+function facetCounts(skip,keyFn){const c={};E.forEach(x=>{if(matchEx(x,skip)){const k=keyFn(x);c[k]=(c[k]||0)+1}});return c}
+function ckRow(group,val,label,count,checked,dot){return `<label class="ck ${count?'':'zero'}"><input type="checkbox" data-ck="${group}" value="${esc(val)}" ${checked?'checked':''}>${dot?`<span class="dot" style="background:${dot};width:10px;height:10px;border-radius:50%;flex:none"></span>`:''}<span class="nm">${esc(label)}</span><span class="ct">${count}</span></label>`}
+function renderPanel(){
+  if(document.activeElement!==$('fQ'))$('fQ').value=F.q;
+  $('fFrom').value=F.from;$('fTo').value=F.to;$('fTo').min=F.from||'';$('fFrom').max=F.to||'';
+  $('dSel').textContent=whenLabel();
+  $('presets').innerHTML=datePresets().map(p=>`<button type="button" data-preset="${p.f}|${p.t}" aria-pressed="${p.f===F.from&&p.t===F.to}">${esc(p.label)}</button>`).join('');
+  const oc=facetCounts('orgs',x=>x.b),oq=$('oSearch').value.trim().toLowerCase();
+  const ks=orgKeys().filter(k=>!oq||(B[k].n+' '+B[k].s+' '+B[k].o).toLowerCase().includes(oq));
+  ks.sort((a,b)=>(F.orgs.has(b)-F.orgs.has(a))||B[a].n.localeCompare(B[b].n));
+  $('oList').innerHTML=ks.map(k=>ckRow('orgs',k,B[k].n,oc[k]||0,F.orgs.has(k),B[k].c)).join('')||'<p class="note" style="padding:10px 12px;margin:0">No competition matches that.</p>';
+  $('oSel').textContent=F.orgs.size?F.orgs.size+' selected':'Any';
+  const rc=facetCounts('regs',x=>x.reg),rq=$('rSearch').value.trim().toLowerCase();
+  const regs=[...new Set(E.map(x=>x.reg))].filter(r=>!rq||(rLabel(r)+' '+r).toLowerCase().includes(rq));
+  const by=(a,b)=>(F.regs.has(b)-F.regs.has(a))||rLabel(a).localeCompare(rLabel(b));
+  const us=regs.filter(r=>US.has(r)).sort(by),intl=regs.filter(r=>!US.has(r)).sort(by);
+  $('rList').innerHTML=(us.length?'<div class="cg">United States</div>'+us.map(r=>ckRow('regs',r,rLabel(r),rc[r]||0,F.regs.has(r))).join(''):'')+(intl.length?'<div class="cg">Other countries</div>'+intl.map(r=>ckRow('regs',r,rLabel(r),rc[r]||0,F.regs.has(r))).join(''):'')||'<p class="note" style="padding:10px 12px;margin:0">No state matches that.</p>';
+  $('rSel').textContent=F.regs.size?F.regs.size+' selected':'Anywhere';
+  const kc=facetCounts('kinds',x=>x.k);
+  $('kList').innerHTML=Object.entries(K).map(([k,v])=>ckRow('kinds',k,v,kc[k]||0,F.kinds.has(k))).join('');
+  $('kSel').textContent=F.kinds.size?F.kinds.size+' selected':'Any';
+  $('fOpen').checked=F.open;$('fVen').checked=F.ven;$('fLink').checked=F.link;$('fMine').checked=F.mine;
+  const n=E.filter(match).length;$('fShow').textContent=n?`Show ${n} event${n===1?'':'s'}`:'No events match';$('fReset').disabled=!activeCount()}
+let fLast=null;
+function openF(){fLast=document.activeElement;$('fov').hidden=false;renderPanel();setTimeout(()=>$('fQ').focus(),30)}
+function closeF(){$('fov').hidden=true;fLast&&fLast.focus&&fLast.focus()}
+function applyF(){if(F.from&&F.to&&F.to<F.from)F.to=F.from;CAL.all.m=null;CAL.all.sel=null;saveF();renderChips();render()}
+function resetF(){F.orgs=new Set();F.regs=new Set();F.kinds=new Set();F.from='';F.to='';F.open=F.ven=F.link=F.mine=false;F.q='';$('q').value='';$('oSearch').value='';$('rSearch').value='';applyF()}
+
+// ---- manage ----
+let editId=null,editOrg=null,bulkReady=null;
+function fillSelects(){
+  const ks=orgKeys();const keep=$('eOrg').value;
+  $('eOrg').innerHTML=(ks.length?'':'<option value="">Add an organizer first</option>')+ks.map(k=>`<option value="${esc(k)}">${esc(B[k].n)}</option>`).join('');
+  if(keep&&B[keep])$('eOrg').value=keep;
+  if(!$('eReg').options.length){const us=Object.keys(RL).filter(r=>US.has(r)).sort((a,b)=>RL[a].localeCompare(RL[b]));const intl=Object.keys(RL).filter(r=>!US.has(r)).sort((a,b)=>RL[a].localeCompare(RL[b]));
+    $('eReg').innerHTML='<option value="">Choose…</option><optgroup label="United States">'+us.map(r=>`<option value="${r}">${esc(RL[r])}</option>`).join('')+'</optgroup><optgroup label="Other countries">'+intl.map(r=>`<option value="${r}">${esc(RL[r])}</option>`).join('')+'</optgroup>';
+    $('eKind').innerHTML=Object.entries(K).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}}
+function renderManage(){
+  if(!canEdit){$('vManage').innerHTML=emptyMsg('Only editors can manage events','Ask the owner of Stage Finder for edit access.');return}
+  fillSelects();loadGifts();loadAds();
+  const ks=orgKeys();const cnt={};ALL.forEach(x=>cnt[x.b]=(cnt[x.b]||0)+1);
+  $('orgCount').textContent=ks.length+' organizer'+(ks.length===1?'':'s');
+  $('orgList').innerHTML=ks.map(k=>{const o=B[k];const n=cnt[k]||0;return `<div class="r"><span class="d"><span class="dotc" style="background:${o.c}"></span>${esc(o.s)}</span><span class="w">${esc(o.n)}<small>${esc(o.o||'No parent brand')} · ${n} event${n===1?'':'s'}</small></span><span class="b"><button class="sm" type="button" data-oedit="${esc(k)}">Edit</button><button class="sm" type="button" data-odel="${esc(k)}" ${n?'disabled title="Remove its events first"':''}>Delete</button></span></div>`}).join('')||'<p class="note">No organizers yet.</p>';
+  const f=ALL.filter(match);const past=ALL.filter(x=>x.e<today);
+  $('allTitle').textContent=`All events (${f.length})`;
+  $('pastLine').innerHTML=past.length?`${past.length} past event${past.length===1?'':'s'} <button class="sm" type="button" data-past="1">Remove past events</button>`:'No past events stored';
+  const show=f.slice(0,300);
+  $('allList').innerHTML=(show.map(x=>{const o=org(x);return `<div class="r"><span class="d">${range(x)}, ${x.s.getFullYear()}</span><span class="w"><span><span class="dotc" style="background:${o.c}"></span>${esc(o.s)} · ${esc(place(x))}</span><small>${esc(x.ven||'No venue')}${x.note?' · '+esc(x.note):''}${okUrl(x.raw.signup)?' · Own sign-up link':''}${x.e<today?' · Past':''}</small></span><span class="b"><button class="sm" type="button" data-edit="${esc(x.id)}">Edit</button><button class="sm" type="button" data-del="${esc(x.id)}">Delete</button></span></div>`}).join('')||'<p class="note">No events match the filters.</p>')+(f.length>300?`<p class="note">Showing the first 300. Use search or filters to find others.</p>`:'')}
+
+function resetEvForm(){editId=null;$('evForm').reset();$('evTitle').textContent='Add an event';$('evSave').textContent='Add event';$('evCancel').hidden=true;$('evErr').textContent='';fillSelects()}
+function startEdit(id){const x=byId[id];if(!x)return;editId=id;fillSelects();
+  $('eOrg').value=B[x.b]?x.b:'';$('eStart').value=key(x.s);$('eEnd').value=key(x.e);$('eCity').value=x.city;
+  if(!RL[x.reg]&&x.reg){$('eReg').insertAdjacentHTML('beforeend',`<option value="${esc(x.reg)}">${esc(x.reg)}</option>`)}
+  $('eReg').value=x.reg;$('eVen').value=x.ven;$('eKind').value=x.k;$('eNote').value=x.note;$('eLink').value=okUrl(x.raw.signup);
+  $('evTitle').textContent='Editing '+org(x).s+' · '+x.city;$('evSave').textContent='Save changes';$('evCancel').hidden=false;$('evErr').textContent='';
+  if(location.hash!=='#manage')location.hash='manage';setTimeout(()=>{$('evForm').scrollIntoView({behavior:'smooth',block:'start'});$('eStart').focus()},60)}
+function newId(o,start,city,taken){let base=slug(o+'-'+start+'-'+city),id=base,n=2;while(byId[id]||(taken&&taken.has(id)))id=base+'-'+n++;return id}
+function evData(o,start,end,city,reg,ven,kind,note,link){const d={org:o,start,end:end||start,city,region:reg,venue:ven||'Venue to be announced',kind:K[kind]?kind:'reg'};if(note)d.note=note;if(okUrl(link))d.signup=link;return d}
+
+let tt,undoFn=null;
+function toast(m,undo){$('toastT').textContent=m;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;undoFn=null},undo?7000:2400)}
+const why=e=>{const c=e&&e.code,m=String(e&&e.message||'');
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'You don\'t have permission to change this.';
+  if(c==='23503')return 'It\'s still linked to other entries. Remove its events first.';
+  if(c==='23514'||c==='22007'||c==='22008'||c==='22P02')return 'Some of the details aren\'t valid.';
+  if(c==='PGRST301'||/jwt/i.test(m))return 'Your sign-in expired. Sign in again.';
+  if(c==='PGRST205'||c==='42P01'||/could not find the table|does not exist|schema cache/i.test(m))return 'The database tables are missing. In Supabase, open SQL Editor and run 01_schema.sql, then 02_seed.sql.';
+  if(c==='PGRST106'||/invalid schema|schema must be one of/i.test(m))return 'The Data API isn\'t serving the public schema. In Supabase, open Integrations > Data API and make sure it\'s on with "public" in Exposed schemas.';
+  if(c==='PGRST002'||c==='57P01'||/starting up|paused|restoring/i.test(m))return 'The database is starting up or paused. Open your Supabase dashboard, restore the project if asked, and try again.';
+  if(/invalid api key|no api key/i.test(m))return 'The key in config.js isn\'t right. Copy the publishable key from Supabase again.';
+  if(/invalid path|requested path is invalid/i.test(m))return 'The Supabase address in config.js looks wrong, or the Data API is turned off (Integrations > Data API).';
+  if(/fetch|network|load failed/i.test(m))return 'Check your internet connection and try again.';
+  return 'Please try again in a moment.'};
+const run=async p=>{const r=await p;if(r&&r.error)throw r.error;return r?r.data:null};
+const toEvRow=(id,d)=>({id,org:d.org,start_date:d.start,end_date:d.end||d.start,city:d.city,region:d.region,venue:d.venue||'Venue to be announced',kind:K[d.kind]?d.kind:'reg',note:d.note||null,signup:okUrl(d.signup)||null});
+const fromEvRow=r=>({org:r.org,start:r.start_date,end:r.end_date,city:r.city,region:r.region,venue:r.venue||'',kind:r.kind,note:r.note||'',signup:r.signup||''});
+const toOrgRow=(id,d)=>({id,grp:d.group==='team'?'team':'conv',name:d.name,short:d.short||d.name,parent:d.parent||null,url:okUrl(d.url)||null,signup:okUrl(d.signup)||null,color:okColor(d.color),sort:Number.isFinite(d.order)?d.order:999});
+const fromOrgRow=r=>({group:r.grp==='team'?'team':'conv',name:r.name,short:r.short,parent:r.parent||'',url:r.url||'',signup:r.signup||'',color:r.color,order:r.sort});
+const upsertEvents=async rows=>{for(let i=0;i<rows.length;i+=200)await run(sb.from('events').upsert(rows.slice(i,i+200)));soon(0)};
+const deleteRows=async(t,ids)=>{for(let i=0;i<ids.length;i+=100)await run(sb.from(t).delete().in('id',ids.slice(i,i+100)));soon(0)};
+async function del(ids){const docs=ids.map(id=>byId[id]).filter(Boolean).map(x=>({id:x.id,data:{...x.raw}}));
+  try{await deleteRows('events',docs.map(d=>d.id));
+    toast(docs.length===1?'Event deleted':docs.length+' events deleted',async()=>{try{await upsertEvents(docs.map(d=>toEvRow(d.id,d.data)));toast('Restored')}catch(e){toast('Couldn\'t restore. '+why(e))}})}
+  catch(e){toast('Couldn\'t delete. '+why(e))}}
+const arm=(btn,label)=>{if(btn.dataset.armed){return true}btn.dataset.armed='1';const old=btn.textContent;btn.textContent=label||'Confirm';btn.classList.add('danger');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=old;btn.classList.remove('danger')}},4000);return false};
+// ---- give free Plus (Manage) ----
+const GIFT_DEFAULT='2027-07-31';
+let giftRows=null,giftAt=0,giftBusy=false;
+const giftErr=e=>{const m=String((e&&e.message)||''),c=String((e&&e.code)||'');
+  if(c==='PGRST202'||/admin_(give|remove|list)_plus|Could not find the function/i.test(m))return 'Run <b>09_free_plus.sql</b> in Supabase (SQL Editor) once to switch this on.';
+  if(/not_admin/.test(m))return 'Only editors can give Plus.';
+  if(/bad_email/.test(m))return 'That email address doesn\'t look right.';
+  if(/bad_date/.test(m))return 'The last day of Plus is in the past.';
+  return esc(why(e))};
+const giftDay=u=>{const t=Date.parse(u);if(!t)return '';return new Date(t-1000).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'})};
+const giftLastDay=()=>{const v=$('gLen').value;if(v==='none')return null;if(v==='date')return $('gUntil').value||'';return v};
+function paintGifts(){const el=$('gList');if(!el)return;const rows=giftRows||[];
+  const on=rows.filter(r=>r.status==='active').length,wait=rows.filter(r=>r.status==='pending').length;
+  $('gCount').textContent=rows.length?`Free Plus: ${on} active${wait?`, ${wait} waiting for sign-up`:''}`:'Free Plus';
+  if(!rows.length){el.innerHTML='<p class="note">Nobody has free Plus yet.</p>';return}
+  const lab={active:['on','Plus'],pending:['wait','Waiting for sign-up'],ended:['off','Ended'],paying:['on','Paying']};
+  el.innerHTML=rows.map(r=>{const [cl,t]=lab[r.status]||['off',r.status];const until=r.plus_until?(r.status==='ended'?'Ended '+giftDay(r.plus_until):'Through '+giftDay(r.plus_until)):(r.status==='ended'?'':'No end date');
+    const sub=[until,r.note].filter(Boolean).map(esc).join(' · ');
+    const btn=r.status==='paying'?'':`<button class="sm" type="button" data-gdel="${esc(r.email)}">${r.status==='pending'?'Cancel':'Remove'}</button>`;
+    return `<div class="r"><span class="d ${cl}">${esc(t)}</span><span class="w">${esc(r.email)}${sub?`<small>${sub}</small>`:''}</span><span class="b">${btn}</span></div>`}).join('')}
+// ---- advertising inquiries ----
+let adRows=null,adAt=0;
+const AD_INT={featured:'Featured listing',email:'Weekly email sponsor',site:'Section sponsor',studio:'Studio partnership',other:'Something else'};
+function paintAds(){const el=$('adList');if(!el)return;const rows=adRows||[];const open=rows.filter(r=>!r.handled).length;
+  $('adCount').textContent=rows.length?`Advertising inquiries: ${open} new`:'Advertising inquiries';
+  if(!rows.length){el.innerHTML='<p class="note">No inquiries yet.</p>';return}
+  el.innerHTML=rows.map(r=>{const when=new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const sub=[when,r.company,(r.interests||[]).map(i=>AD_INT[i]||i).join(', '),r.budget?'Budget '+r.budget:'',r.website].filter(Boolean).map(esc).join(' · ');
+    return `<div class="r"><span class="d ${r.handled?'off':'on'}">${r.handled?'Handled':'New'}</span><span class="w">${esc(r.name)} · <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Advertising on Stage Finder')}">${esc(r.email)}</a><small>${sub}</small>${r.message?`<small style="white-space:pre-wrap">${esc(r.message)}</small>`:''}</span><span class="b"><button class="sm" type="button" data-adh="${r.id}" data-v="${r.handled?'0':'1'}">${r.handled?'Mark new':'Mark handled'}</button></span></div>`}).join('')}
+async function loadAds(force){if(!canEdit||!sb||!$('adList'))return;if(!force&&adRows&&Date.now()-adAt<60000){paintAds();return}
+  try{adRows=(await run(sb.rpc('admin_ad_inquiries')))||[];adAt=Date.now();paintAds()}
+  catch(e){adRows=null;$('adList').innerHTML=`<p class="note">${/PGRST202|Could not find/.test((e&&e.message)||'')?'Run 12_advertise.sql in Supabase to start collecting inquiries.':'Couldn\'t load inquiries. '+esc(why(e))}</p>`}}
+document.addEventListener('click',async e=>{if(e.target.id==='adRefresh'){loadAds(true);return}
+  const b=e.target.closest('[data-adh]');if(!b)return;b.disabled=true;
+  try{await run(sb.rpc('admin_ad_handled',{p_id:+b.dataset.adh,p_handled:b.dataset.v==='1'}));await loadAds(true)}catch(x){toast('Couldn\'t save that. '+why(x));b.disabled=false}});
+async function loadGifts(force){if(!canEdit||!sb||!$('gList'))return;if(!force&&giftRows&&Date.now()-giftAt<60000){paintGifts();return}
+  try{giftRows=(await run(sb.rpc('admin_list_plus')))||[];giftAt=Date.now();paintGifts()}
+  catch(e){giftRows=null;$('gList').innerHTML=`<p class="uwarn">${giftErr(e)}</p>`;$('gCount').textContent='Free Plus'}}
+if($('giftForm')){
+  $('gLen').addEventListener('change',()=>{const d=$('gLen').value==='date';$('gUntilL').hidden=!d;if(d){if(!$('gUntil').value)$('gUntil').value=GIFT_DEFAULT;$('gUntil').min=key(today);$('gUntil').focus()}});
+  $('giftForm').addEventListener('submit',async e=>{e.preventDefault();if(giftBusy||!canEdit)return;
+    const email=$('gEmail').value.trim().toLowerCase(),last=giftLastDay(),note=$('gNote').value.trim();$('gErr').textContent='';$('gMsg').textContent='';
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('gErr').textContent='Type the email address they use (or will use) to sign in.';$('gEmail').focus();return}
+    if(last===''||(last&&!isDate(last))){$('gErr').textContent='Pick the last day of Plus.';$('gUntil').focus();return}
+    if(last&&pd(last)<today){$('gErr').textContent='The last day of Plus is in the past.';$('gUntil').focus();return}
+    giftBusy=true;const b=$('gGo');b.disabled=true;b.textContent='Saving…';
+    try{const r=(await run(sb.rpc('admin_give_plus',{p_email:email,p_last_day:last,p_note:note||null})))||{};
+      const until=r.plus_until?`through ${giftDay(r.plus_until)}`:'with no end date';
+      if(r.status==='paying')$('gMsg').textContent=`${email} already pays for Plus, so nothing was changed.`;
+      else if(r.status==='pending')$('gMsg').textContent=`Saved. ${email} doesn't have an account yet. Plus (${until}) switches on as soon as they sign up with this email.`;
+      else{$('gMsg').textContent=`Done. ${email} has Plus ${until}. They'll see it the next time they open Stage Finder.`;
+        if(me&&me.email&&me.email.toLowerCase()===email){isPlus=true;if(typeof loadDancers==='function')loadDancers()}}
+      $('gEmail').value='';$('gNote').value='';toast(r.status==='paying'?'Already a paying member':'Free Plus saved');await loadGifts(true)}
+    catch(x){$('gErr').innerHTML=giftErr(x)}
+    finally{giftBusy=false;b.disabled=false;b.textContent='Give Plus'}});
+  $('gRefresh').addEventListener('click',()=>loadGifts(true));
+  $('gList').addEventListener('click',async e=>{const t=e.target.closest('[data-gdel]');if(!t||!canEdit)return;
+    if(!arm(t,'Tap again'))return;t.disabled=true;const email=t.dataset.gdel;
+    try{const r=(await run(sb.rpc('admin_remove_plus',{p_email:email})))||{};
+      toast(r.status==='paying'?`${email} pays for Plus, so it wasn't removed`:`Free Plus removed for ${email}`);
+      if(r.status!=='paying'&&me&&me.email&&me.email.toLowerCase()===email){isPlus=false;render()}
+      await loadGifts(true)}
+    catch(x){t.disabled=false;toast('Couldn\'t remove it. '+why(x))}});
+}
+
+
+$('evForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!db||!canEdit)return;
+  const o=$('eOrg').value,s=$('eStart').value,e=$('eEnd').value||s,city=$('eCity').value.trim(),reg=$('eReg').value,ven=$('eVen').value.trim(),kind=$('eKind').value,note=$('eNote').value.trim(),link=$('eLink').value.trim();
+  const err=!o?'Choose an organizer.':!isDate(s)?'Add the first day.':!isDate(e)?'The last day isn\'t a valid date.':pd(e)<pd(s)?'The last day is before the first day.':!city?'Add the city.':!reg?'Choose a state or country.':link&&!okUrl(link)?'The sign-up link should start with https://':'';
+  if(err){$('evErr').textContent=err;return}
+  $('evSave').disabled=true;const id=editId||newId(o,s,city);
+  try{await upsertEvents([toEvRow(id,evData(o,s,e,city,reg,ven,kind,note,link))]);toast(editId?'Changes saved':'Event added');resetEvForm()}
+  catch(x){$('evErr').textContent='Couldn\'t save. '+why(x)}
+  $('evSave').disabled=false});
+$('evCancel').addEventListener('click',resetEvForm);
+
+function findOrg(t){t=t.trim().toLowerCase();return orgKeys().find(k=>k.toLowerCase()===t||B[k].s.toLowerCase()===t||B[k].n.toLowerCase()===t)}
+function findReg(t){t=t.trim();const u=t.toUpperCase();if(RL[u])return u;return Object.keys(RL).find(k=>RL[k].toLowerCase()===t.toLowerCase()||RL[k].split(',')[0].toLowerCase()===t.toLowerCase())}
+function parseBulk(){const lines=$('bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const good=[],bad=[];const taken=new Set();
+  lines.forEach((l,i)=>{const p=l.split(l.includes('\t')?'\t':'|').map(x=>x.trim());const[o0,s,e0,city,r0,ven,k0,note,link]=p;const o=o0&&findOrg(o0);const reg=r0&&findReg(r0);const e=e0||s;
+    const k=k0?KW[k0.toLowerCase().split(/[\s/+]/)[0]]:'reg';
+    const err=!o?`unknown organizer "${o0||''}"`:!isDate(s)?'first day isn\'t a date like 2027-03-12':!isDate(e)?'last day isn\'t a date':pd(e)<pd(s)?'last day is before first day':!city?'no city':!reg?`unknown state "${r0||''}"`:!k?`unknown type "${k0}"`:'';
+    if(err){bad.push(`Line ${i+1}: ${err}`);return}
+    const id=newId(o,s,city,taken);taken.add(id);good.push({id,data:evData(o,s,e,city,reg,ven,k,note,link)})});
+  return{good,bad,total:lines.length}}
+$('bulk').addEventListener('input',()=>{bulkReady=null;$('bulkGo').textContent='Check lines';$('bulkMsg').textContent=''});
+$('bulkGo').addEventListener('click',async()=>{if(!db||!canEdit)return;
+  if(!bulkReady){const r=parseBulk();if(!r.total){$('bulkMsg').textContent='Paste at least one line first.';return}
+    $('bulkMsg').innerHTML=`${r.good.length} of ${r.total} line${r.total===1?'':'s'} ready to add.`+(r.bad.length?'<br>'+r.bad.slice(0,8).map(esc).join('<br>')+(r.bad.length>8?`<br>…and ${r.bad.length-8} more`:''):'');
+    if(r.good.length){bulkReady=r.good;$('bulkGo').textContent=`Add ${r.good.length} event${r.good.length===1?'':'s'}`}return}
+  const items=bulkReady;bulkReady=null;$('bulkGo').disabled=true;let done=0;
+  try{for(let i=0;i<items.length;i+=100){const part=items.slice(i,i+100);await upsertEvents(part.map(it=>toEvRow(it.id,it.data)));done+=part.length;$('bulkMsg').textContent=`Adding ${done} of ${items.length}…`}
+    $('bulkMsg').textContent=`Added ${done} event${done===1?'':'s'}.`;$('bulk').value=''}
+  catch(e){$('bulkMsg').textContent=`Added ${done} of ${items.length}, then stopped. ${why(e)}`}
+  $('bulkGo').disabled=false;$('bulkGo').textContent='Check lines'});
+
+function resetOrgForm(){editOrg=null;$('orgForm').reset();$('oColor').value='#7a0c26';$('oGroup').value=SEC;$('orgTitle').textContent='Add an organizer';$('orgSave').textContent='Add organizer';$('orgCancel').hidden=true;$('orgErr').textContent=''}
+$('orgCancel').addEventListener('click',resetOrgForm);
+$('orgForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!db||!canEdit)return;
+  const n=$('oName').value.trim(),s=$('oShort').value.trim()||n,p=$('oParent').value.trim(),u=$('oUrl').value.trim(),rg=$('oReg').value.trim(),c=$('oColor').value;
+  const err=!n?'Add the organizer\'s name.':u&&!okUrl(u)?'The website should start with https://':rg&&!okUrl(rg)?'The sign-up page should start with https://':'';if(err){$('orgErr').textContent=err;return}
+  let k=editOrg;if(!k){k=slug(s);let i=2;while(B[k])k=slug(s)+'-'+i++}
+  const data={group:$('oGroup').value==='team'?'team':'conv',name:n,short:s,parent:p,url:u,signup:rg,color:okColor(c),order:editOrg&&B[editOrg]?B[editOrg].order:Object.keys(B).length};
+  $('orgSave').disabled=true;
+  try{await run(sb.from('orgs').upsert(toOrgRow(k,data)));soon(0);toast(editOrg?'Organizer saved':'Organizer added');resetOrgForm()}catch(x){$('orgErr').textContent='Couldn\'t save. '+why(x)}
+  $('orgSave').disabled=false});
+
+// ---- apply Claude's update ----
+let UPD=null,updRes=null,pendingUpd=null;
+const normCity=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^(st|saint)\.?\s+/,'saint ').replace(/[^a-z0-9]+/g,' ').trim();
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const fmtR=(s,e)=>{const x={s:pd(s),e:pd(e||s)};return range(x)+', '+x.s.getFullYear()};
+function parseUpdateText(t){t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('That doesn\'t look like a Stage Finder update. Paste the whole update, from the first { to the last }.');
+  let u;try{u=JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('The update is incomplete or damaged. Copy it again, all the way to the end.')}
+  if(!u||typeof u!=='object'||!u.stagefinder_update)throw new Error('That doesn\'t look like a Stage Finder update.');
+  if(Number(u.stagefinder_update)>2)throw new Error('This update needs a newer version of Stage Finder.');
+  return u}
+function computeUpdate(u){
+  const R={newOrgs:[],chOrgs:[],add:[],change:[],remove:[],same:0,errors:[],warn:[],tours:0};
+  const orgIds=new Set(Object.keys(B));
+  (Array.isArray(u.orgs)?u.orgs:[]).forEach((o,i)=>{if(!o||typeof o!=='object')return;const id=String(o.id||'');
+    if(!/^[a-z0-9][a-z0-9-]{0,59}$/.test(id)||!String(o.name||'').trim()){R.errors.push(`Organizer ${i+1}: needs an id (like "kar") and a name`);return}
+    const d={name:String(o.name).trim(),short:String(o.short||o.name).trim(),parent:String(o.parent||'').trim(),url:okUrl(o.url),signup:okUrl(o.signup)};const grp=o.group==='team'||o.group==='conv'?o.group:null;
+    const cur=B[id];
+    if(!cur){R.newOrgs.push({id,data:{...d,group:grp||'conv',color:okColor(o.color),order:Object.keys(B).length+R.newOrgs.length}});orgIds.add(id);return}
+    const ch=[];if(d.name!==cur.n)ch.push('name');if(d.short!==cur.s)ch.push('short name');if(d.parent!==cur.o)ch.push('parent');if(d.url&&d.url!==cur.u)ch.push('website');if(d.signup&&d.signup!==cur.r)ch.push('sign-up page');
+    if(grp&&grp!==cur.g)ch.push('section');if(ch.length)R.chOrgs.push({id,ch,data:{name:d.name,short:d.short,parent:d.parent,url:d.url||cur.u,signup:d.signup||cur.r,group:grp||cur.g,color:cur.c,order:cur.order}})});
+  const taken=new Set();
+  (Array.isArray(u.tours)?u.tours:[]).forEach((t,ti)=>{if(!t||typeof t!=='object')return;const org=String(t.org||'');
+    if(!orgIds.has(org)){R.errors.push(`Unknown organizer "${org}". Add it under "orgs" first.`);return}
+    R.tours++;const from=isDate(t.from)?pd(t.from):today;const name=B[org]?B[org].s:(R.newOrgs.find(o=>o.id===org)||{data:{short:org}}).data.short;
+    const existing=RAW.filter(x=>x.b===org&&x.e>=from);const used=new Set();const seen=new Set();
+    (Array.isArray(t.events)?t.events:[]).forEach((ev,i)=>{if(!ev||typeof ev!=='object')return;const where=`${name} event ${i+1}`;
+      const start=String(ev.start||''),end=String(ev.end||ev.start||''),city=String(ev.city||'').trim(),region=String(ev.region||'').trim();
+      const kind=ev.kind==null||ev.kind===''?null:(K[ev.kind]?ev.kind:KW[String(ev.kind).toLowerCase().split(/[\s/+]/)[0]]);
+      const err=!isDate(start)?'first day isn\'t a date like 2027-03-12':!isDate(end)?'last day isn\'t a date':pd(end)<pd(start)?'last day is before first day':!city?'no city':!region?'no state or country':(ev.kind&&!kind)?`unknown type "${ev.kind}"`:(ev.signup&&!okUrl(ev.signup))?'sign-up link must start with https://':'';
+      if(err){R.errors.push(`${where}: ${err}`);return}
+      const vn=normCity(ev.venue||'');const sk=start+'|'+normCity(city)+'|'+vn;if(seen.has(sk))return;seen.add(sk);
+      const cn=normCity(city),sd=pd(start);
+      let m=ev.id&&byId[ev.id]&&byId[ev.id].b===org&&!used.has(ev.id)?byId[ev.id]:null;
+      if(!m){const ex=existing.filter(x=>!used.has(x.id)&&key(x.s)===start&&normCity(x.city)===cn);m=ex.find(x=>vn&&normCity(x.ven)===vn)||ex[0]||null}
+      if(!m){const near=existing.filter(x=>!used.has(x.id)&&normCity(x.city)===cn&&x.reg===region&&Math.abs(x.s-sd)<=120*864e5).sort((a,b)=>Math.abs(a.s-sd)-Math.abs(b.s-sd));m=near[0]||null}
+      if(m){used.add(m.id);const r=m.raw||{};
+        const venue=ev.venue&&!noVenue(ev.venue)?String(ev.venue).trim():(r.venue||'');
+        const d={org,start,end,city,region,venue,kind:kind||m.k,note:has(ev,'note')?String(ev.note||'').trim():(m.note||''),signup:has(ev,'signup')?okUrl(ev.signup):okUrl(r.signup)};
+        const ch=[];if(start!==key(m.s)||end!==key(m.e))ch.push(['Dates',fmtR(key(m.s),key(m.e)),fmtR(start,end)]);
+        if(city!==m.city||region!==m.reg)ch.push(['Place',place(m),city+', '+region]);
+        if(!(noVenue(venue)&&noVenue(m.ven))&&venue!==m.ven)ch.push(['Venue',noVenue(m.ven)?'not posted':m.ven,noVenue(venue)?'not posted':venue]);
+        if(d.kind!==m.k)ch.push(['Type',K[m.k],K[d.kind]]);
+        if(d.note!==(m.note||''))ch.push(['Note',m.note||'none',d.note||'none']);
+        if(d.signup!==okUrl(r.signup))ch.push(['Sign-up link',okUrl(r.signup)?'own page':'organizer page',d.signup?'own page':'organizer page']);
+        if(ch.length)R.change.push({id:m.id,org,data:d,ch});else R.same++}
+      else{const id=newId(org,start,city,taken);taken.add(id);
+        R.add.push({id,org,data:{org,start,end,city,region,venue:ev.venue&&!noVenue(ev.venue)?String(ev.venue).trim():'',kind:kind||'reg',note:String(ev.note||'').trim(),signup:okUrl(ev.signup)}})}});
+    if(t.complete===true){const rem=existing.filter(x=>!used.has(x.id)&&x.s>=today);
+      const n=Array.isArray(t.events)?t.events.length:0;
+      const sus=rem.length&&(n===0||(rem.length>5&&rem.length>existing.length*.3));
+      if(sus)R.warn.push(`${name}: ${rem.length} of its ${existing.length} upcoming events aren't in this update. That's unusual, so check ${esc(name)}'s site before removing them.`);
+      rem.forEach(x=>R.remove.push({id:x.id,x,sus}))}});
+  return R}
+const updLine=(org,d)=>`<b>${esc((B[org]||{s:org}).s)}</b> · ${esc(d.city)}, ${esc(US.has(d.region)?d.region:rLabel(d.region))} · ${esc(fmtR(d.start,d.end))}`;
+const updList=(title,items,fn)=>items.length?`<details class="ul" ${items.length<=8?'open':''}><summary>${title} <i>${items.length}</i></summary><ul>${items.map(fn).join('')}</ul></details>`:'';
+function renderUpd(){const el=$('updOut');if(!el)return;if(!UPD){el.innerHTML='';return}
+  const R=updRes=computeUpdate(UPD);const sus=R.remove.some(r=>r.sus);
+  const cr=Date.parse(UPD.created);let age='';if(cr){const h=(Date.now()-cr)/36e5;const last=(()=>{try{return Number(localStorage.getItem('sf-upd-last')||0)}catch(e){return 0}})();
+    age=`Made ${new Date(cr).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
+    if(last&&cr<last)R.warn.unshift('This update is older than one you already applied. Applying it could undo newer changes.');
+    else if(h>36)R.warn.unshift(`This update is ${Math.round(h/24)} day${Math.round(h/24)===1?'':'s'} old. A newer one may be waiting.`)}
+  const total=R.newOrgs.length+R.chOrgs.length+R.add.length+R.change.length+R.remove.length;
+  el.innerHTML=`<div class="usum">${age?`<span class="note">${esc(age)} · ${R.tours} organizer${R.tours===1?'':'s'} checked</span>`:''}
+    <div class="uchips"><span class="uc add"><b>${R.add.length}</b> new</span><span class="uc ch"><b>${R.change.length}</b> changed</span><span class="uc rm"><b>${R.remove.length}</b> no longer listed</span><span class="uc"><b>${R.same}</b> unchanged</span>${R.newOrgs.length?`<span class="uc add"><b>${R.newOrgs.length}</b> new organizer${R.newOrgs.length===1?'':'s'}</span>`:''}</div></div>
+    ${UPD.notes?`<p class="status" style="margin:0">${esc(String(UPD.notes).slice(0,600))}</p>`:''}
+    ${R.warn.map(w=>`<p class="uwarn">${w}</p>`).join('')}
+    ${updList('New organizers',R.newOrgs,o=>`<li><b>${esc(o.data.name)}</b>${o.data.url?' · '+esc(o.data.url):''}</li>`)}
+    ${updList('Organizer details changed',R.chOrgs,o=>`<li><b>${esc(o.data.short)}</b>: ${esc(o.ch.join(', '))}</li>`)}
+    ${updList('New events',R.add,a=>`<li>${updLine(a.org,a.data)}${a.data.venue?' · '+esc(a.data.venue):''}</li>`)}
+    ${updList('Changed events',R.change,c=>`<li>${updLine(c.org,c.data)}<span class="uchg">${c.ch.map(([f,a,b])=>`${esc(f)}: <s>${esc(a)}</s> → ${esc(b)}`).join('<br>')}</span></li>`)}
+    ${updList('No longer on the organizer\'s site',R.remove,r=>`<li>${updLine(r.x.b,{city:r.x.city,region:r.x.reg,start:key(r.x.s),end:key(r.x.e)})}</li>`)}
+    ${R.remove.length?`<label class="tg" for="updRm"><input type="checkbox" id="updRm" ${sus?'':'checked'}>Remove the ${R.remove.length} event${R.remove.length===1?'':'s'} no longer listed. They also leave anyone's calendar.</label>`:''}
+    ${R.errors.length?`<details class="ul"><summary>Skipped lines <i>${R.errors.length}</i></summary><ul>${R.errors.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}${R.errors.length>30?`<li>…and ${R.errors.length-30} more</li>`:''}</ul></details>`:''}
+    <div class="acts">${total?`<button class="btn p" type="button" id="updGo">Apply changes</button>`:'<p class="status" style="margin:0">Everything already matches. Nothing to apply.</p>'}<button class="btn" type="button" id="updX">Clear</button></div>`;
+  if(total)updBtn()}
+function updBtn(){const b=$('updGo');if(!b||!updRes)return;const R=updRes;const rm=$('updRm')&&$('updRm').checked?R.remove.length:0;const n=R.newOrgs.length+R.chOrgs.length+R.add.length+R.change.length+rm;b.textContent=n?`Apply ${n} change${n===1?'':'s'}`:'Nothing selected';b.disabled=!n}
+async function applyUpd(){const R=updRes;if(!R||!canEdit)return;const b=$('updGo');b.disabled=true;b.textContent='Applying…';const rm=$('updRm')&&$('updRm').checked;
+  try{const orgs=[...R.newOrgs,...R.chOrgs].map(o=>toOrgRow(o.id,o.data));if(orgs.length)await run(sb.from('orgs').upsert(orgs));
+    const rows=[...R.add,...R.change].map(e=>toEvRow(e.id,e.data));if(rows.length)await upsertEvents(rows);
+    if(rm&&R.remove.length)await deleteRows('events',R.remove.map(r=>r.id));
+    const cr=Date.parse(UPD.created);if(cr){try{localStorage.setItem('sf-upd-last',String(Math.max(cr,Number(localStorage.getItem('sf-upd-last')||0))))}catch(e){}}
+    const parts=[R.add.length&&R.add.length+' added',R.change.length&&R.change.length+' updated',rm&&R.remove.length&&R.remove.length+' removed',R.newOrgs.length&&R.newOrgs.length+' new organizer'+(R.newOrgs.length===1?'':'s')].filter(Boolean);
+    UPD=null;updRes=null;$('updText').value='';$('updOut').innerHTML=`<p class="status" style="margin:0">Update applied: ${esc(parts.join(', ')||'organizer details saved')}. Everyone sees the changes right away.</p>`;toast('Update applied');soon(0)}
+  catch(e){b.disabled=false;updBtn();$('updOut').insertAdjacentHTML('afterbegin',`<p class="uwarn">Couldn't apply the update. ${esc(why(e))} Nothing after that point was changed, so you can try again.</p>`)}}
+function loadUpd(text){try{UPD=parseUpdateText(text);renderUpd()}catch(e){UPD=null;updRes=null;$('updOut').innerHTML=`<p class="uwarn">${esc(e.message)}</p>`}}
+async function decodeLink(v){const kind=v.slice(0,2),b=v.slice(2).replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  if(kind==='z:'){const s=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(s).text()}
+  return new TextDecoder().decode(bytes)}
+async function openPendingUpd(){if(!pendingUpd||!ready())return;const v=pendingUpd;pendingUpd=null;
+  if(!canEdit){toast('Only editors can apply updates');return}
+  location.hash='manage';try{const t=await decodeLink(v);$('updText').value=t;$('updTextL').hidden=false;loadUpd(t);setTimeout(()=>$('updPanel').scrollIntoView({behavior:'smooth',block:'start'}),80)}catch(e){$('updOut').innerHTML='<p class="uwarn">That update link is damaged. Use the update file instead.</p>'}}
+$('updPick').addEventListener('click',()=>$('updFile').click());
+$('updFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>3e6){$('updOut').innerHTML='<p class="uwarn">That file is too big to be a Stage Finder update.</p>';return}
+  const t=await f.text();$('updText').value=t;loadUpd(t);e.target.value=''});
+$('updPasteT').addEventListener('click',()=>{const l=$('updTextL');l.hidden=!l.hidden;if(!l.hidden)$('updText').focus()});
+$('updText').addEventListener('input',()=>{const t=$('updText').value;if(!t.trim()){UPD=null;renderUpd();return}clearTimeout(window.__ut);window.__ut=setTimeout(()=>loadUpd(t),250)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='updRm')updBtn()});
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='updGo'){applyUpd();return}if(t.id==='updX'){UPD=null;updRes=null;$('updText').value='';renderUpd()}});
+
+// ---- calendar day pop-up (hover) ----
+let popT=null,popFor=null;
+const canHover=()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}};
+function showPop(cell){const xs=(CALIDX[cell.dataset.cal]||{})[cell.dataset.day]||[];if(!xs.length){hidePop();return}
+  const d=pd(cell.dataset.day),p=$('dpop');popFor=cell;
+  p.innerHTML=`<h4>${WD[d.getDay()]}, ${MF[d.getMonth()]} ${d.getDate()} · ${xs.length} event${xs.length===1?'':'s'}</h4>`+xs.map(x=>{const b=org(x);return `<button type="button" class="pe" data-open="${esc(x.id)}"><i style="background:${b.c}"></i><span><b>${esc(b.s)}</b> · ${esc(place(x))}<small>${esc(range(x))}${noVenue(x.ven)?'':' · '+esc(x.ven)}${x.note?' · '+esc(x.note):''}</small></span></button>`}).join('');
+  p.hidden=false;const r=cell.getBoundingClientRect(),W=p.offsetWidth,H=p.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let left=Math.min(Math.max(8,r.left+r.width/2-W/2),vw-W-8),top=r.bottom+6;
+  if(top+H>vh-8&&r.top-H-6>8)top=r.top-H-6;if(top+H>vh-8)top=Math.max(8,vh-H-8);
+  p.style.left=left+'px';p.style.top=top+'px'}
+function hidePop(){clearTimeout(popT);const p=$('dpop');if(p)p.hidden=true;popFor=null}
+document.addEventListener('mouseover',e=>{if(!canHover())return;const c=e.target.closest('.day[data-day]');
+  if(c){clearTimeout(popT);if(popFor!==c)popT=setTimeout(()=>showPop(c),120);return}
+  if(e.target.closest('#dpop')){clearTimeout(popT);return}
+  if(popFor){clearTimeout(popT);popT=setTimeout(hidePop,200)}});
+document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.day[data-day]');if(c&&canHover())showPop(c)});
+document.addEventListener('scroll',e=>{if(e.target!==$('dpop'))hidePop()},true);
+document.addEventListener('click',e=>{if(e.target.closest('#dpop [data-open]')||e.target.closest('.day'))hidePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop()});
+window.addEventListener('hashchange',hidePop);
+
+// ---- iCal (.ics) ----
+const icsEsc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const icsFold=l=>{const out=[];while(l.length>73){out.push(l.slice(0,73));l=' '+l.slice(73)}out.push(l);return out.join('\r\n')};
+const icsD=d=>key(d).replace(/-/g,'');
+function icsFor(x){const b=org(x);const after=new Date(x.e);after.setDate(after.getDate()+1);const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const link=regUrl(x);const desc=[K[x.k]+(x.note?' · '+x.note:''),link?'Details and sign up: '+link:'','Confirm dates on the official site before you book.'].filter(Boolean).join('\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stage Finder//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+x.id+'@stagefinder','DTSTAMP:'+st,
+    'DTSTART;VALUE=DATE:'+icsD(x.s),'DTEND;VALUE=DATE:'+icsD(after),'SUMMARY:'+icsEsc(b.n+' – '+x.city),'LOCATION:'+icsEsc((noVenue(x.ven)?'':x.ven+', ')+place(x)),
+    'DESCRIPTION:'+icsEsc(desc),link?'URL:'+link:'','TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR'].filter(Boolean).map(icsFold).join('\r\n')+'\r\n'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const x=byId[b.dataset.ics];if(!x)return;
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsFor(x)],{type:'text/calendar;charset=utf-8'}));a.download=slug(org(x).s+'-'+x.city+'-'+key(x.s))+'.ics';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Open the file to add it to your calendar')}catch(err){toast('Couldn\'t create the calendar file')}});
+
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ncal]');if(!b)return;const x=byId[b.dataset.ncal];const C=capPlugin('CapacitorCalendar');if(!x||!C)return;
+  const s0=new Date(x.s.getFullYear(),x.s.getMonth(),x.s.getDate(),0,0,0),e0=new Date(x.e.getFullYear(),x.e.getMonth(),x.e.getDate(),12,0,0);const link=regUrl(x);
+  try{const r=await C.createEventWithPrompt({title:org(x).n+' – '+x.city,location:(noVenue(x.ven)?'':x.ven+', ')+place(x),startDate:s0.getTime(),endDate:e0.getTime(),isAllDay:true,
+      description:[K[x.k]+(x.note?' · '+x.note:''),link?'Details and sign up: '+link:'','Confirm dates on the official site before you book.'].filter(Boolean).join('\n'),url:link||undefined});
+    if(r&&r.id)toast('Added to your calendar')}
+  catch(err){toast(/denied|permission/i.test(String(err&&err.message||err))?'Allow calendar access for Stage Finder in Settings to add events':'Couldn\'t open your calendar')}});
+
+// ---- Stage Finder Plus ----
+const FREE_LIMIT=3,MAX_DANCERS=8;
+// Expedia Group Travel Creator Program tracking (Stage Finder's affiliate codes)
+const EXPEDIA_AFF='&affcid=US.DIRECT.PHG.1011l447239.1100l68075&my_ad=AFF.US.DIRECT.PHG.1011l447239.1100l68075&afflid=1100lDNyd8UN&affdtl=PHG.1100lDNyd8UN.PZskMaDgst&clickref=1100lDNyd8UN&ref_id=1100lDNyd8UN';
+const PLUS_PRICE={month:'$2.99',year:'$19.99',save:'44%'};
+const CAP=window.Capacitor&&typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()!=='web'?window.Capacitor:null;
+const APP_OS=(()=>{if(CAP)return CAP.getPlatform();try{if(/[?&]source=ios\b/.test(location.search))sessionStorage.setItem('sf-app','ios');if(/[?&]source=android\b/.test(location.search)||/^android-app:\/\/com\.stagefinderdance\.app/.test(document.referrer||''))sessionStorage.setItem('sf-app','android');return sessionStorage.getItem('sf-app')||''}catch(e){return /[?&]source=android\b/.test(location.search)?'android':''}})();
+const IN_APP=APP_OS==='android'||APP_OS==='ios';
+// App Store download links: website only, never inside the apps, and not on Android phones until Google Play is live.
+const APP_STORE_URL='https://apps.apple.com/app/id6846555976';
+const showAppBadge=!IN_APP&&!/Android/i.test(navigator.userAgent);
+const appBadge=()=>`<a class="appbadge" href="${APP_STORE_URL}" target="_blank" rel="noopener"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="132" height="44" onerror="this.outerHTML='<span class=&quot;appbadge-t&quot;>Download on the App Store</span>'"></a>`;
+function paintGetApp(){for(const [id,t] of [['getApp','Get Stage Finder on your iPhone:'],['heroApp','Also on iPhone']]){const el=document.getElementById(id);if(!el)continue;el.hidden=!showAppBadge;if(showAppBadge&&!el.firstChild)el.innerHTML='<span>'+t+'</span>'+appBadge()}}
+const capPlugin=n=>CAP&&CAP.Plugins&&CAP.Plugins[n]||null;
+// In the Android app, Plus isn't sold (Google Play billing rules). Members keep everything they have.
+const PAY=IN_APP?{monthly:'',yearly:'',manage:''}:(()=>{const p=(window.STAGEFINDER_CONFIG||{}).payments||{};const ok=u=>typeof u==='string'&&/^https:\/\/(buy|billing|checkout)\.stripe\.com\//i.test(u)?u:'';return{monthly:ok(p.monthly),yearly:ok(p.yearly),manage:ok(p.manage)}})();
+const PLUS_RETURN=/[?&]plus=thanks\b/.test(location.search);
+const payUrl=u=>u+(u.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(uid||'')+(me&&me.email?'&prefilled_email='+encodeURIComponent(me.email):'');
+const payOn=()=>!!(PAY.monthly||PAY.yearly||PAY.manage);
+const manageUrl=()=>PAY.manage+(me&&me.email?(PAY.manage.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(me.email):'');
+const PLUS_FEATURES=[['Unlimited saved events','Save every competition you\'re considering, not just '+FREE_LIMIT+'.',false],
+  ['A calendar for each dancer','Add each child, tag who\'s going to each event, and get overlap warnings per dancer.',false],
+  ['Email alerts for your saved events','A heads-up when an event you saved is almost sold out, sells out or gets a waitlist, opens spots again, changes dates or venue, or comes off the schedule.',false],
+  ['New events near you','Be the first to know when a competition is announced in your state.',false],
+  ['Live calendar feed','Your Google or Apple Calendar stays in sync on its own.',true]];
+const PAL=[['#d4145a','Pink'],['#7c3aed','Purple'],['#1d4ed8','Blue'],['#0f766e','Teal'],['#15803d','Green'],['#ca8a04','Gold'],['#ea580c','Orange'],['#475569','Slate']];
+// My calendar shows saved events from both sections (Dance Conventions and Dance Teams).
+const myUpcoming=()=>RAW.filter(x=>x.e>=today&&plan[x.id]);
+const savedCount=()=>Object.keys(plan).filter(id=>byId[id]&&byId[id].e>=today).length;
+const atLimit=()=>schemaPlus&&!isPlus&&savedCount()>=FREE_LIMIT;
+const whoOf=id=>((plan[id]&&plan[id].w)||[]).filter(d=>DID[d]);
+const shareWho=(a,b)=>!a.length||!b.length||a.some(d=>b.includes(d));
+const whoTags=id=>whoOf(id).map(d=>`<span class="tag dt" style="--dc:${esc(DID[d].color)}">${esc(DID[d].name)}</span>`).join('');
+const alertNote=id=>schemaAlerts&&isPlus&&plan[id]&&byId[id]&&byId[id].e>=today?`<p class="note" style="margin:0">${alertsOn?'🔔 We\'ll email you if this event sells out, changes dates or venue, or comes off the schedule.':'Email alerts are off. Turn them on in the account menu (the circle with your initial).'}</p>`:'';
+function whoPicker(id){if(!schemaPlus||!isPlus||!plan[id])return alertNote(id);
+  if(!DANCERS.length)return alertNote(id)+'<p class="note" style="margin:0">Add your dancers under My events to tag who\'s going. <button class="clear" type="button" data-dancers>Add dancers</button></p>';
+  const w=plan[id].w||[];return alertNote(id)+`<div class="planrow"><small>Who's going?</small><div class="whos">${DANCERS.map(d=>`<button type="button" class="dchip" data-who="${esc(d.id)}" data-id="${esc(id)}" aria-pressed="${w.includes(d.id)}" style="--dc:${esc(d.color)}"><i></i>${esc(d.name)}</button>`).join('')}</div></div>`}
+function plusBar(){if(!schemaPlus)return '';
+  if(!isPlus){const n=savedCount();return `<div class="plusbar"><div><b>${n>FREE_LIMIT?`Free plan · ${n} saved events (the free plan now holds ${FREE_LIMIT})`:`Free plan · ${n} of ${FREE_LIMIT} saved events`}</b><span>Plus gives you unlimited events and a calendar for each dancer.</span></div><button class="btn p" type="button" data-plus>See Stage Finder Plus</button></div>`}
+  return `<div class="dbar"><button class="dchip" type="button" data-dfilter="all" aria-pressed="${mineD==='all'}">All dancers</button>${DANCERS.map(d=>`<button class="dchip" type="button" data-dfilter="${esc(d.id)}" aria-pressed="${mineD===d.id}" style="--dc:${esc(d.color)}"><i></i>${esc(d.name)}</button>`).join('')}<button class="clear" type="button" data-dancers>${DANCERS.length?'Manage dancers':'+ Add your dancers'}</button></div>`}
+const planLine=()=>!schemaPlus?'':isPlus?'<span class="note"><b>Stage Finder Plus</b> · thank you for supporting Stage Finder!</span>'+(payOn()?'<button class="btn" type="button" data-portal>Manage subscription</button>':''):`<span class="note">Free plan · ${savedCount()} of ${FREE_LIMIT} saved events</span><button class="btn" type="button" data-plus>See Stage Finder Plus</button>`;
+async function waitForPlus(me0){history.replaceState(null,'',location.pathname+(location.hash||'#mine'));
+  if(isPlus){openUpgrade('');return}toast('Payment received. Switching on Plus…');
+  for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,3000));if(uid!==me0)return;
+    try{const p=await run(sb.from('profiles').select('plan,plus_until').eq('id',uid).maybeSingle());
+      if(p&&p.plan==='plus'&&(!p.plus_until||Date.parse(p.plus_until)>Date.now())){isPlus=true;loadDancers();render();openUpgrade('');toast('Welcome to Stage Finder Plus!');return}}catch(e){}}
+  toast('Your payment went through. Plus can take a minute to switch on; reload Stage Finder if you don\'t see it.')}
+// Places that have upcoming events (both sections). The list grows by itself as events are added.
+const livePlaces=()=>{const set=new Set(RAW.filter(x=>x.e>=today&&RL[x.reg]).map(x=>x.reg));return set.size?set:new Set(Object.keys(RL))};
+const regionOpts=(sel,skip)=>{const live=livePlaces();if(sel&&RL[sel])live.add(sel);const keys=[...live].filter(r=>!(skip&&skip.includes(r)));
+  const us=keys.filter(r=>US.has(r)).sort((a,b)=>RL[a].localeCompare(RL[b])),intl=keys.filter(r=>!US.has(r)).sort((a,b)=>RL[a].localeCompare(RL[b]));
+  const opt=r=>`<option value="${r}" ${r===sel?'selected':''}>${esc(RL[r])}</option>`;return (us.length?`<optgroup label="United States">${us.map(opt).join('')}</optgroup>`:'')+(intl.length?`<optgroup label="Other countries">${intl.map(opt).join('')}</optgroup>`:'');
+  return `<optgroup label="United States">${us.map(opt).join('')}</optgroup><optgroup label="Other countries">${intl.map(opt).join('')}</optgroup>`};
+// ---- weekly email ----
+let schemaWeekly=false,weeklyOn=true,weeklyRegion='',weeklyRegions=[],weeklyMulti=false,weeklyLoaded=false;const WK_MAX=5;
+async function loadWeekly(me0){try{const j=await run(sb.rpc('my_weekly'));if(uid!==me0)return;schemaWeekly=true;weeklyOn=!(j&&j.on===false);weeklyRegion=(j&&j.region)||'';weeklyMulti=!!(j&&Array.isArray(j.regions));weeklyRegions=weeklyMulti?j.regions.filter(r=>typeof r==='string'):(weeklyRegion?[weeklyRegion]:[])}catch(e){schemaWeekly=false}
+  weeklyLoaded=true;openPending()}
+function wkPlaces(){if(!weeklyMulti)return `<label for="aWkRegion" class="note">Show events near<select id="aWkRegion" ${weeklyOn?'':'disabled'}><option value="">Anywhere (no state picked)</option>${regionOpts(weeklyRegion)}</select></label>`;
+  const chips=weeklyRegions.map(r=>`<span class="wkchip">${esc(rLabel(r))}<button type="button" data-wkdel="${esc(r)}" aria-label="Remove ${esc(rLabel(r))}" ${weeklyOn?'':'disabled'}>×</button></span>`).join('');
+  const full=weeklyRegions.length>=WK_MAX;
+  return `<div class="note">Show events near ${weeklyRegions.length?'':'<b>anywhere</b> (no place picked)'}</div>${chips?`<div class="wkchips">${chips}</div>`:''}
+  ${full?`<span class="note">That's the most (${WK_MAX}). Remove one to add another.</span>`:`<label for="aWkRegion" class="note"><span class="sr">Add a place</span><select id="aWkRegion" ${weeklyOn?'':'disabled'}><option value="">${weeklyRegions.length?'Add another place…':'Add a state or country…'}</option>${regionOpts('',weeklyRegions)}</select></label>`}`}
+function weeklyBox(){if(!schemaWeekly)return '';
+  return `<div class="alerts" id="wkBox"><label class="tg" for="aWeekly"><input type="checkbox" id="aWeekly" ${weeklyOn?'checked':''}>Weekly email on Mondays</label>
+  ${wkPlaces()}
+  <span class="note">Your next saved events, new events and what's coming up near you, sent to ${esc((me&&me.email)||'your email')}.</span></div>`}
+const placeList=rs=>rs.length<=1?rLabel(rs[0]||''):rs.slice(0,-1).map(rLabel).join(', ')+' and '+rLabel(rs[rs.length-1]);
+function repaintWk(focusAdd){const b=$('wkBox');if(!b)return;const t=document.createElement('div');t.innerHTML=weeklyBox();b.replaceWith(t.firstElementChild);if(focusAdd){const a=$('aWkRegion')||$('aWeekly');if(a)a.focus()}}
+async function saveWeekly(on,regions,focusAdd){const before={weeklyOn,weeklyRegion,weeklyRegions:[...weeklyRegions]};weeklyOn=on;weeklyRegions=regions.slice(0,WK_MAX);weeklyRegion=weeklyRegions[0]||'';repaintWk(focusAdd);
+  try{await run(sb.rpc('set_weekly',weeklyMulti?{p_on:weeklyOn,p_region:weeklyRegion||null,p_regions:weeklyRegions}:{p_on:weeklyOn,p_region:weeklyRegion||null}));
+    toast(!weeklyOn?'Weekly email off':weeklyRegions.length?'Weekly email: events near '+placeList(weeklyRegions):'Weekly email on, with events everywhere')}
+  catch(e){weeklyOn=before.weeklyOn;weeklyRegion=before.weeklyRegion;weeklyRegions=before.weeklyRegions;toast('Couldn\'t save that. '+why(e));repaintWk(false)}}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='aWeekly')saveWeekly(t.checked,weeklyRegions);
+  if(t.id==='aWkRegion'){const v=t.value;if(weeklyMulti){if(v&&!weeklyRegions.includes(v))saveWeekly(weeklyOn,[...weeklyRegions,v],true)}else saveWeekly(weeklyOn,v?[v]:[])}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wkdel]');if(!b)return;saveWeekly(weeklyOn,weeklyRegions.filter(r=>r!==b.dataset.wkdel),true)});
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssDel=k=>{try{sessionStorage.removeItem(k)}catch(e){}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
+// Links from the weekly email: ?event=ID opens that event, ?weekly=1 opens the email settings.
+function openPending(){if(!uid&&!guest)return;const id=ssGet('sf-open-event');
+  if(id&&ready()){ssDel('sf-open-event');if(byId[id])openD(id);else toast('That event is no longer on the schedule')}
+  if(ssGet('sf-open-weekly')&&!uid&&guest&&ready()&&$('auth').hidden){openSignIn('signin','Sign in to change your weekly email settings.');return}
+  if(ssGet('sf-open-weekly')&&weeklyLoaded&&$('ov').hidden){ssDel('sf-open-weekly');openAcct();const w=$('aWkRegion')||$('aWeekly');if(w)w.focus()}}
+document.addEventListener('click',async e=>{const b=e.target.closest('#wkTest');if(!b||!sb||!uid)return;const m=$('wkMsg');b.disabled=true;m.textContent='Sending…';
+  try{const {data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok)throw new Error('not signed in');
+    const C=window.STAGEFINDER_CONFIG||{};const r=await fetch(C.supabaseUrl+'/functions/v1/send-weekly',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:C.supabaseAnonKey||''},body:JSON.stringify({test:true})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok)m.textContent=`Sent to ${j.to}: "${j.subject}". It can take a minute; check spam too.`+(j.address_set?'':' Before Monday, add your mailing address as the MAIL_ADDRESS secret.');
+    else if(r.status===404)m.textContent='The weekly email isn\'t set up yet. Deploy the send-weekly function first.';
+    else if(j.error==='not_admin')m.textContent='Only editors can send a test.';
+    else m.textContent='Couldn\'t send the test: '+(j.error||('status '+r.status))}
+  catch(x){m.textContent='Couldn\'t send the test: '+why(x)}finally{b.disabled=false}});
+// Plus: new-event alerts can follow up to 5 places (after 16_alert_places.sql); older databases allow one.
+let alertMulti=false,alertRegions=[];
+function alertPlaces(){if(!alertMulti)return `<label for="aRegion" class="note">Also email me about new events in<select id="aRegion" ${alertsOn?'':'disabled'}><option value="">No state (off)</option>${regionOpts(alertRegion)}</select></label>`;
+  const chips=alertRegions.map(r=>`<span class="wkchip">${esc(rLabel(r))}<button type="button" data-aldel="${esc(r)}" aria-label="Remove ${esc(rLabel(r))}" ${alertsOn?'':'disabled'}>×</button></span>`).join('');
+  return `<div class="note">Also alert me about new events in ${alertRegions.length?'':'<b>no places</b> (off)'}</div>${chips?`<div class="wkchips">${chips}</div>`:''}
+  ${alertRegions.length>=WK_MAX?`<span class="note">That's the most (${WK_MAX}). Remove one to add another.</span>`:`<label for="aRegion" class="note"><span class="sr">Add a place</span><select id="aRegion" ${alertsOn?'':'disabled'}><option value="">${alertRegions.length?'Add another place…':'Add a state or country…'}</option>${regionOpts('',alertRegions)}</select></label>`}`}
+function repaintAl(focusAdd){const b=$('alBox');if(!b)return;const t=document.createElement('div');t.innerHTML=alertBox();b.replaceWith(t.firstElementChild);if(focusAdd){const a=$('aRegion')||$('aAlerts');if(a)a.focus()}}
+async function saveAlertPlaces(list){const before=[...alertRegions];alertRegions=list.slice(0,WK_MAX);alertRegion=alertRegions[0]||'';repaintAl(true);
+  try{await run(sb.from('profiles').update({alert_regions:alertRegions}).eq('id',uid));toast(alertRegions.length?'We\'ll alert you about new events in '+placeList(alertRegions):'New-event alerts off')}
+  catch(e){alertRegions=before;alertRegion=before[0]||'';toast('Couldn\'t save that. '+why(e));repaintAl(false)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aldel]');if(!b)return;saveAlertPlaces(alertRegions.filter(r=>r!==b.dataset.aldel))});
+function alertBox(){if(!schemaAlerts||!isPlus)return '';
+  return `<div class="alerts" id="alBox">${pushRow()}<label class="tg" for="aAlerts"><input type="checkbox" id="aAlerts" ${alertsOn?'checked':''}>Email alerts for my saved events</label>
+  ${alertPlaces()}
+  <span class="note">Alerts go to ${esc((me&&me.email)||'your email')} as one short email, at most every 10 minutes.</span></div>`}
+async function saveAlertPrefs(patch){const before={alertsOn,alertRegion};if('alerts' in patch)alertsOn=patch.alerts;if('alert_region' in patch)alertRegion=patch.alert_region||'';
+  if('alerts' in patch&&alertMulti)repaintAl(false);else if($('aRegion'))$('aRegion').disabled=!alertsOn;
+  try{await run(sb.from('profiles').update(patch).eq('id',uid));toast('alerts' in patch?(alertsOn?'Email alerts on':'Email alerts off'):(alertRegion?'We\'ll email you about new events in '+rLabel(alertRegion):'New-event emails off'))}
+  catch(e){alertsOn=before.alertsOn;alertRegion=before.alertRegion;toast('Couldn\'t save that. '+why(e));if(!$('amenu').hidden)openAcct()}}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='aAlerts')saveAlertPrefs({alerts:t.checked});if(t.id==='aRegion'){if(alertMulti){if(t.value&&!alertRegions.includes(t.value))saveAlertPlaces([...alertRegions,t.value])}else saveAlertPrefs({alert_region:t.value||null})}});
+function openUpgrade(reason){const n=savedCount(),sh=$('sheet');sh.dataset.id='';sh.dataset.dsheet='';sh.style.setProperty('--bc','#7a0c26');
+  const lead=isPlus?'You have Plus. Thank you for supporting Stage Finder!':reason==='limit'?`You've saved ${n} upcoming events, the most the free plan holds.`:'More for families who follow competitions all season.';
+  sh.innerHTML=`<div class="sh"><small>Stage Finder</small><h2 id="dTitle">Stage Finder Plus</h2><div>${esc(lead)}</div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="sbody"><ul class="plist">${PLUS_FEATURES.map(([t,d,later])=>`<li><b>${esc(t)}${later?' <span class="tag n">Coming soon</span>':''}</b><span>${esc(d)}</span></li>`).join('')}</ul>
+  ${isPlus?(payOn()?'<div class="acts"><button class="btn" type="button" data-portal>Manage or cancel your subscription</button></div>':''):`<div class="prices"><div><b>${PLUS_PRICE.month}</b><span>per month + tax</span></div><div><b>${PLUS_PRICE.year}</b><span>per year + tax, save ${PLUS_PRICE.save}</span></div></div>
+  ${PAY.monthly||PAY.yearly?`<div class="acts">${PAY.yearly?`<a class="btn p" href="${esc(payUrl(PAY.yearly))}">Get Plus yearly · ${PLUS_PRICE.year} + tax</a>`:''}${PAY.monthly?`<a class="btn${PAY.yearly?'':' p'}" href="${esc(payUrl(PAY.monthly))}">Monthly · ${PLUS_PRICE.month} + tax</a>`:''}</div>
+  <p class="note" style="margin:0">Secure checkout by Stripe. Sales tax, where it applies, is added at checkout. Plus turns on as soon as you've paid. Cancel anytime from the account menu.</p>`:IN_APP?`<p class="note" style="margin:0">Plus can't be bought in this app.</p>`:`<p class="note" style="margin:0">Plus is almost ready, but payments aren't open yet. Tap below and we'll email you the day it launches.</p>
+  <div class="acts"><button class="btn p" type="button" id="plusNotify">Tell me when Plus launches</button></div>`}
+  <p class="note" style="margin:0">The free plan keeps the full schedule, event details, hotels and food, and up to ${FREE_LIMIT} saved events.</p>`}</div>`;
+  if($('ov').hidden){$('ov').hidden=false;sh.querySelector('[data-close]').focus()}}
+async function loadDancers(){if(!sb||!uid||!schemaPlus)return;const me0=uid;
+  try{const rows=await run(sb.from('dancers').select('*').eq('user_id',uid).order('sort'));if(uid!==me0)return;
+    DANCERS=(rows||[]).slice().sort((a,b)=>(a.sort-b.sort)||String(a.created_at).localeCompare(String(b.created_at)));DID=Object.fromEntries(DANCERS.map(d=>[d.id,d]));if(mineD!=='all'&&!DID[mineD])mineD='all';
+    render();const sh=$('sheet');if(!$('ov').hidden){if(sh.dataset.dsheet)openDancers();else if(sh.dataset.id&&byId[sh.dataset.id])openD(sh.dataset.id)}}catch(e){}}
+function openDancers(){const sh=$('sheet');sh.dataset.id='';sh.dataset.dsheet='1';sh.style.setProperty('--bc','#7a0c26');
+  const sel=(v,attr)=>`<select ${attr} aria-label="Colour">${PAL.map(([c,n])=>`<option value="${c}" ${c===v?'selected':''}>${n}</option>`).join('')}</select>`;
+  const keep=$('dName')?$('dName').value:'';
+  sh.innerHTML=`<div class="sh"><small>My events</small><h2 id="dTitle">Your dancers</h2><div>Add each dancer, then tag who's going on each event. Overlap warnings only compare events for the same dancer.</div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="sbody cform">${DANCERS.map(d=>`<div class="drow"><i style="background:${esc(d.color)}"></i><input data-dname="${esc(d.id)}" value="${esc(d.name)}" maxlength="40" aria-label="Dancer's name">${sel(d.color,`data-dcolor="${esc(d.id)}"`)}<button class="sm" type="button" data-drm="${esc(d.id)}">Remove</button></div>`).join('')||'<p class="note" style="margin:0">No dancers yet. Add the first one below.</p>'}
+  ${DANCERS.length<MAX_DANCERS?`<div class="drow add"><input id="dName" maxlength="40" placeholder="Dancer's first name" aria-label="New dancer's name">${sel(PAL[DANCERS.length%PAL.length][0],'id="dColor"')}<button class="btn p" type="button" id="dAdd">Add</button></div>`:`<p class="note" style="margin:0">That's the most dancers one account can have (${MAX_DANCERS}).</p>`}
+  <p class="err" id="dErr"></p></div>`;
+  if($('dName'))$('dName').value=keep;if($('ov').hidden){$('ov').hidden=false;sh.querySelector('[data-close]').focus()}}
+async function addDancer(){const n=$('dName').value.trim();if(!n){$('dErr').textContent='Type the dancer\'s name first.';$('dName').focus();return}
+  const b=$('dAdd');b.disabled=true;try{await run(sb.from('dancers').insert({user_id:uid,name:n,color:$('dColor').value,sort:DANCERS.length}));$('dName').value='';await loadDancers();toast(n+' added')}
+  catch(e){if($('dErr'))$('dErr').textContent='Couldn\'t add the dancer. '+why(e);if($('dAdd'))$('dAdd').disabled=false}}
+async function changeDancer(id,f,v){try{await run(sb.from('dancers').update({[f]:v}).eq('id',id));await loadDancers()}catch(e){toast('Couldn\'t save that. '+why(e));loadDancers()}}
+async function removeDancer(id){const nm=DID[id]?DID[id].name:'Dancer';
+  try{await run(sb.from('dancers').delete().eq('id',id));Object.keys(plan).forEach(k=>{const w=plan[k].w||[];if(w.includes(id)){plan[k].w=w.filter(x=>x!==id);pushPlan(k)}});persistLocal();await loadDancers();toast(nm+' removed')}
+  catch(e){toast('Couldn\'t remove the dancer. '+why(e))}}
+function toggleWho(id,d){if(!plan[id])return;const w=new Set(plan[id].w||[]);w.has(d)?w.delete(d):w.add(d);plan[id].w=[...w];persistLocal();pushPlan(id);openD(id);render()}
+async function openPortal(btn){if(!sb||!uid)return;const old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Opening…'}
+  try{const {data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok)throw new Error('not_signed_in');
+    const C=window.STAGEFINDER_CONFIG||{};const r=await fetch(C.supabaseUrl+'/functions/v1/billing-portal',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:C.supabaseAnonKey||''},body:'{}'});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.url&&/^https:\/\/billing\.stripe\.com\//.test(j.url)){location.href=j.url;return}
+    if(j.error==='no_subscription'){toast(PAY.manage?'Opening Stripe\'s billing page…':'Your Plus wasn\'t bought through Stripe, so there\'s no subscription to manage.');if(PAY.manage)location.href=manageUrl();return}
+    throw new Error(j.error||('status '+r.status))}
+  catch(e){if(PAY.manage){location.href=manageUrl();return}toast('Couldn\'t open billing right now. Please try again in a moment.')}
+  finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=old}}}
+document.addEventListener('click',e=>{const t=e.target;
+  const pb=t.closest('[data-portal]');if(pb){e.preventDefault();closeAcct();openPortal(pb);return}
+  if(t.closest('[data-plus]')){e.preventDefault();closeAcct();if(!uid){openSignIn('signup','Create a free account first. Then you can switch to Plus.');return}openUpgrade('');return}
+  if(t.id==='plusNotify'){openContact('');$('cKind').value='other';$('cMsg').value='Please email me when Stage Finder Plus launches.';paintMail();return}
+  const wb=t.closest('[data-who]');if(wb){toggleWho(wb.dataset.id,wb.dataset.who);return}
+  const df=t.closest('[data-dfilter]');if(df){mineD=df.dataset.dfilter;CAL.mine.sel=null;renderMine();return}
+  if(t.closest('[data-dancers]')){openDancers();return}
+  if(t.id==='dAdd'){addDancer();return}
+  const dr=t.closest('[data-drm]');if(dr){if(!arm(dr,'Tap again'))return;removeDancer(dr.dataset.drm)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='dName'){e.preventDefault();addDancer()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.dname){const v=t.value.trim();if(v&&DID[t.dataset.dname]&&v!==DID[t.dataset.dname].name)changeDancer(t.dataset.dname,'name',v);else t.value=DID[t.dataset.dname]?DID[t.dataset.dname].name:t.value}
+  if(t.dataset.dcolor)changeDancer(t.dataset.dcolor,'color',t.value)});
+
+// ---- contact ----
+const CONTACT='adminstagefinder@gmail.com';
+const CK=[['missing','A competition is missing'],['wrong','Wrong date, venue or details'],['idea','An idea for the app'],['other','Something else']];
+function contactText(){const k=(CK.find(c=>c[0]===$('cKind').value)||CK[3])[1];const v=id=>$(id).value.trim();
+  const lines=[k,''];if(v('cComp'))lines.push('Competition: '+v('cComp'));if(v('cWhere'))lines.push('Where: '+v('cWhere'));if(v('cDates'))lines.push('Dates: '+v('cDates'));if(v('cLink'))lines.push('Link: '+v('cLink'));
+  if(v('cMsg'))lines.push('',v('cMsg'));lines.push('',v('cName')?'From: '+v('cName'):'','(Sent from Stage Finder, '+(SEC==='team'?'Dance Teams':'Dance Conventions')+')');
+  return{subject:'Stage Finder: '+k+(v('cComp')?' – '+v('cComp'):''),body:lines.filter((l,i,a)=>l||a[i-1]).join('\n')}}
+function paintMail(){const t=contactText();$('cSend').href='mailto:'+CONTACT+'?subject='+encodeURIComponent(t.subject)+'&body='+encodeURIComponent(t.body)}
+function openContact(id){const x=id&&byId[id];
+  $('sheet').dataset.id='';$('sheet').dataset.dsheet='';$('sheet').style.setProperty('--bc','#7a0c26');
+  $('sheet').innerHTML=`<div class="sh"><small>Stage Finder</small><h2 id="dTitle">Contact us</h2><div>Missing a competition, spotted a wrong date, or have an idea? Tell us here.</div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="sbody cform" id="cForm" novalidate>
+  <label for="cKind">What is it about?<select id="cKind">${CK.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+  <label for="cComp">Competition or organizer<input id="cComp" maxlength="120" placeholder="e.g. Starbound Dance Championship"></label>
+  <div class="two"><label for="cWhere">City and state<input id="cWhere" maxlength="80" placeholder="e.g. Tulsa, OK"></label><label for="cDates">Dates<input id="cDates" maxlength="60" placeholder="e.g. Mar 12–14, 2027"></label></div>
+  <label for="cLink">Link to their schedule (optional)<input id="cLink" type="url" maxlength="300" placeholder="https://"></label>
+  <label for="cMsg">Message<textarea id="cMsg" rows="4" maxlength="2000" placeholder="Anything else we should know"></textarea></label>
+  <label for="cName">Your name (optional)<input id="cName" maxlength="80"></label>
+  <div class="acts"><a class="btn p" id="cSend" href="mailto:${CONTACT}">Open email to send</a><button class="btn" type="button" id="cCopy">Copy message</button></div>
+  <div class="cto">Our email: <b>${CONTACT}</b><button class="sm" type="button" id="cCopyTo">Copy address</button></div>
+  <p class="note" style="margin:0">The button opens your email app with your message filled in; tap Send there. If nothing opens, copy the message and email it to the address above.</p></form>`;
+  if(x){$('cKind').value='wrong';$('cComp').value=org(x).n;$('cWhere').value=place(x);$('cDates').value=range(x)+', '+x.s.getFullYear()}
+  paintMail();$('ov').hidden=false;setTimeout(()=>$('cKind').focus(),30)}
+// ---- Share event: opens the phone's Messages or email app with the details filled in ----
+const SHARE_BASE='https://www.stagefinderdance.com';
+function shareText(x){const o=org(x),note=(x.note||'').trim();
+  return [o.n,`${place(x)} · ${range(x)}, ${x.s.getFullYear()}`,noVenue(x.ven)?'Venue not posted yet':x.ven,note,`Details: ${SHARE_BASE}/?event=${encodeURIComponent(x.id)}`].filter(Boolean).join('\n')}
+const appleish=()=>APP_OS==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document);
+const shareSms=x=>'sms:'+(appleish()?'&':'?')+'body='+encodeURIComponent(shareText(x));
+const shareMail=x=>'mailto:?subject='+encodeURIComponent(`${org(x).s} in ${x.city}: ${range(x)}, ${x.s.getFullYear()}`)+'&body='+encodeURIComponent(shareText(x)+'\n\nFound on Stage Finder, every dance competition and convention in one place.');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const box=$('shareBox');if(!box)return;box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden){const a=box.querySelector('a');if(a)a.focus()}});
+const copyTxt=(t,ok)=>{try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Copy isn\'t allowed here'))}catch(e){toast('Copy isn\'t allowed here')}};
+document.addEventListener('click',e=>{const t=e.target;const c=t.closest('[data-contact]');
+  if(c){e.preventDefault();lastFocus=c;openContact(c.dataset.contact);return}
+  if(t.id==='cCopy'){const m=contactText();copyTxt('To: '+CONTACT+'\nSubject: '+m.subject+'\n\n'+m.body,'Message copied');return}
+  if(t.id==='cCopyTo'){copyTxt(CONTACT,'Email address copied');return}});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#cForm'))paintMail()});
+document.addEventListener('change',e=>{if(e.target.id==='cKind')paintMail()});
+document.addEventListener('submit',e=>{if(e.target.id==='cForm')e.preventDefault()});
+
+// ---- sections ----
+const LEDE={conv:"Every dance competition and convention on the calendar: what\'s on, when, and where it lands.",team:"Every high school and college dance team competition: regionals, nationals, when they are and where they land."};
+function paintSec(){document.querySelectorAll('[data-sec]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sec===SEC));$('lede').textContent=LEDE[SEC];if(!editOrg)$('oGroup').value=SEC}
+function setSec(v){if(v===SEC)return;SEC=v;try{localStorage.setItem('sf-sec',v)}catch(e){}
+  F.orgs=new Set([...F.orgs].filter(k=>secOf(k)===SEC));CAL.all={m:null,sel:null};CAL.mine={m:null,sel:null};applySec();paintSec();saveF();
+  if(editId)resetEvForm();renderChips();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)setSec(b.dataset.sec)});
+paintSec();
+
+// ---- views ----
+const V={list:'vList',calendar:'vCal',places:'vPlaces',mine:'vMine',manage:'vManage'};
+const view=()=>{const h=location.hash.slice(1);if(h==='saved')return 'mine';if(h==='manage'&&!canEdit)return 'list';return V[h]?h:'list'};
+function render(){const v=view();
+  for(const[k,id] of Object.entries(V))$(id).hidden=k!==v;
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('manageTab').hidden=!canEdit;
+  $('filters').style.display=v==='mine'?'none':'';$('pills').style.display=v==='mine'?'none':'';
+  $('savedN').textContent=myUpcoming().length;
+  renderStats();({list:renderList,calendar:renderCal,places:renderPlaces,mine:renderMine,manage:renderManage})[v]()}
+const status=m=>{$('status').textContent=m||'';$('status').hidden=!m};
+
+// ---- detail sheet ----
+const gcal=x=>{const n=new Date(x.e);n.setDate(n.getDate()+1);const f=d=>key(d).replace(/-/g,'');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(org(x).n+' – '+x.city)+'&dates='+f(x.s)+'/'+f(n)+'&location='+encodeURIComponent((noVenue(x.ven)?'':x.ven+', ')+place(x))+'&details='+encodeURIComponent(org(x).u?'Confirm details at '+org(x).u:'')};
+const maps=x=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((noVenue(x.ven)?'':x.ven+', ')+place(x));
+const nearQ=x=>(noVenue(x.ven)?'':x.ven+', ')+place(x);
+const near=(x,q)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near '+nearQ(x));
+const addDay=(d,n)=>{const t=new Date(d);t.setDate(t.getDate()+n);return key(t)};
+const VRBO_AFF='&clickref=1100lDNSdR9F&CID=a_ph_6&utm_source=aff_ph&utm_medium=partner&utm_campaign=stagefinder-huss_1101l252&utm_content=1101l63118&k_clickid=1100lDNSdR9F&affcid=VRBO-US.DIRECT.PHG.1011l447239&affdtl=PHG.1100lDNSdR9F.PZjmMV2Iuw';
+const STAY22_AID='stagefinder';
+const s22url=x=>{const q=nearQ(x),ci=key(x.s),co=addDay(x.e,1);return 'https://www.stay22.com/embed/gm?aid='+STAY22_AID+'&address='+encodeURIComponent(q)+'&checkin='+ci+'&checkout='+co+(noVenue(x.ven)?'':'&venue='+encodeURIComponent(x.ven))+'&campaign='+encodeURIComponent(x.id).slice(0,90)};
+const hotelHTML=x=>{const q=nearQ(x),ci=key(x.s),co=addDay(x.e,1);
+  const links=[['Hotels on the map','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('hotels near '+q)],['Booking.com','https://www.booking.com/searchresults.html?ss='+encodeURIComponent(q)+'&checkin='+ci+'&checkout='+co+'&group_adults=2&no_rooms=1'],['Expedia','https://www.expedia.com/Hotel-Search?destination='+encodeURIComponent(q)+'&startDate='+ci+'&endDate='+co+'&adults=2'+EXPEDIA_AFF],['Vrbo rentals','https://www.vrbo.com/search?destination='+encodeURIComponent(place(x))+'&startDate='+ci+'&endDate='+co+'&adults=2'+VRBO_AFF]];
+  return `<div class="food"><h3>Hotels near the venue</h3><p class="note" style="margin:0">Booking.com, Expedia and Vrbo open with check-in ${esc(fmtD(ci))} and check-out ${esc(fmtD(co))} filled in; change them there if you arrive early. Many events have a host hotel with a discounted room block, so check the event's page first. Stage Finder may earn a small commission if you book through these links, at no extra cost to you.</p>${x.e>=today?`<div class="acts"><button class="btn p" type="button" data-s22="${esc(x.id)}" aria-expanded="false">Hotels and rentals on a map</button></div><div class="s22" hidden></div>`:''}<div class="acts">${links.map(([l,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}</div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s22]');if(!b)return;const x=byId[b.dataset.s22];const box=b.parentElement.nextElementSibling;if(!x||!box)return;
+  const open=box.hidden;box.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'Hide the map':'Hotels and rentals on a map';
+  if(open&&!box.firstChild){const f=document.createElement('iframe');f.src=s22url(x);f.title='Hotels and rentals near '+(noVenue(x.ven)?x.city:x.ven);f.loading='lazy';f.referrerPolicy='strict-origin-when-cross-origin';box.appendChild(f)}});
+const AMAZON_TAG='stagefinder00-20';
+const PACK=[['Portable garment rack','portable garment rack dance competition'],['Rolling dance bag with rack','rolling dance bag with garment rack'],['Costume garment bags','garment bags for dance costumes'],['Leotards','dance leotard'],['Dance tights','dance tights'],['Jazz shoes','jazz shoes dance'],['Tap shoes','tap shoes'],['Ballet slippers','ballet slippers'],['Butt glue','butt glue body adhesive costume'],['Double-sided body tape','double sided fashion body tape'],['Stage makeup and lashes','stage makeup kit dance competition'],['Bun makers and bobby pins','ballet bun maker bobby pins'],['Hair gel and hairspray','strong hold hair gel hairspray dance'],['Portable phone charger','portable charger power bank'],['Folding camp chair','folding camp chair'],['Collapsible cooler bag','collapsible cooler bag']];
+const amz=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q)+'&tag='+AMAZON_TAG;
+// Dance Teams events use the same items under their own name.
+const PACK_TEAM=PACK;
+const packHTML=x=>{if(IN_APP||x.e<today)return '';const team=secOf(x.b)==='team',items=team?PACK_TEAM:PACK;
+  return `<details class="food pack"><summary class="btn">${team?'Dance Team Packing List':'Dance Convention Packing List'}</summary><p class="note" style="margin:0">Things dance ${team?'team ':''}families often forget. Each one opens Amazon. As an Amazon Associate, Stage Finder earns from qualifying purchases, at no extra cost to you.</p><div class="acts">${items.map(([l,q])=>`<a class="btn" href="${esc(amz(q))}" target="_blank" rel="sponsored noopener">${esc(l)}</a>`).join('')}</div></details>`};
+const FOOD=[['Restaurants','restaurants'],['Quick bites','fast food'],['Coffee','coffee'],['Healthy','healthy food'],['Grocery store','grocery store']];
+const foodHTML=x=>`<div class="food"><h3>Food near the venue</h3><p class="note" style="margin:0">Opens Google Maps around ${esc(noVenue(x.ven)?x.city:x.ven)}, closest first. Each place shows how far it is, its hours, menu and website.</p><div class="acts">${FOOD.map(([l,q])=>`<a class="btn" href="${esc(near(x,q))}" target="_blank" rel="noopener">${l}</a>`).join('')}</div><h3 style="margin-top:6px">Get food delivered</h3><p class="note" style="margin:0">Opens the app or site. Tapping copies ${esc(nearQ(x))} so you can paste it as the delivery address, or use your hotel's address.</p><div class="acts"><a class="btn dd" href="https://www.doordash.com/" target="_blank" rel="noopener" data-vaddr="${esc(nearQ(x))}">DoorDash</a><a class="btn ue" href="https://www.ubereats.com/" target="_blank" rel="noopener" data-vaddr="${esc(nearQ(x))}">Uber Eats</a></div></div>`;
+const SHOPS=[['Dance stores','dance supply store'],['Dancewear','dancewear store'],['Target','Target'],['Walmart','Walmart']];
+const shopHTML=x=>`<div class="food"><h3>Dance stores near the venue</h3><p class="note" style="margin:0">Forgot tights, shoes or bobby pins? Opens Google Maps around ${esc(noVenue(x.ven)?x.city:x.ven)}, closest first, with each store's hours and how far it is. Call ahead to check they have your size.</p><div class="acts">${SHOPS.map(([l,q])=>`<a class="btn" href="${esc(near(x,q))}" target="_blank" rel="noopener">${l}</a>`).join('')}</div></div>`;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-vaddr]');if(!a)return;try{navigator.clipboard.writeText(a.dataset.vaddr).then(()=>toast('Venue copied. Paste it as your delivery address.'),()=>{})}catch(x){}});
+let lastFocus=null;
+function openD(id){const x=byId[id];if(!x)return;const b=org(x);const s=st(id);const r=regUrl(x);
+  $('sheet').dataset.id=id;$('sheet').dataset.dsheet='';$('sheet').style.setProperty('--bc',b.c);
+  $('sheet').innerHTML=`<div class="sh"><small>${esc(b.n)}</small><h2 id="dTitle">${esc(place(x))}</h2><div>${range(x)}, ${x.s.getFullYear()} · ${until(x)}</div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="sbody">
+  ${r?`<a class="btn p reg" href="${esc(r)}" target="_blank" rel="noopener" data-reglink="${esc(id)}">${esc(regLabel(x))} ↗</a>`:'<p class="note" style="margin:0">This organizer hasn\'t posted a sign-up page yet.</p>'}
+  <p class="studio"><b>Entries usually go through your dance studio.</b> Most competitions only accept entries from studios, so your studio director normally signs you up. The link has the dates, fees and deadlines to share with them.</p>
+  ${promptFor===id&&s!=='going'?`<div class="ask">Signed up, or has your studio entered you? <button class="btn" type="button" data-st="going" data-id="${esc(id)}">Yes, mark as signed up</button></div>`:''}
+  <div class="planrow"><small>My events</small><div class="seg" role="group" aria-label="My events"><button type="button" data-st="want" data-id="${esc(id)}" aria-pressed="${s==='want'}">Want to go</button><button type="button" data-st="going" data-id="${esc(id)}" aria-pressed="${s==='going'}">I'm signed up</button></div></div>
+  ${whoPicker(id)}
+  ${s&&clash(x)?`<p class="status" style="margin:0">${esc(clash(x))} in My events.</p>`:''}
+  <dl style="margin:0;display:grid;gap:8px">
+  <div class="row"><dt>When</dt><dd>${wd(x)}, ${range(x)}, ${x.s.getFullYear()}</dd></div>
+  <div class="row"><dt>Venue</dt><dd>${esc(noVenue(x.ven)?'Not posted yet. Check the official site.':x.ven)}</dd></div>
+  <div class="row"><dt>Where</dt><dd>${esc(x.city)}, ${esc(rLabel(x.reg))}</dd></div>
+  <div class="row"><dt>Type</dt><dd>${esc(K[x.k])}${x.note?' · '+esc(x.note):''}</dd></div>
+  ${b.o?`<div class="row"><dt>Run by</dt><dd>${esc(b.o)}</dd></div>`:''}</dl>
+  <div class="acts">${capPlugin('CapacitorCalendar')?`<button class="btn" type="button" data-ncal="${esc(id)}">Add to Calendar</button>`:`<a class="btn" href="${gcal(x)}" target="_blank" rel="noopener">Add to Google Calendar</a><button class="btn" type="button" data-ics="${esc(id)}">Add to Apple Calendar (iCal)</button>`}
+  <a class="btn" href="${maps(x)}" target="_blank" rel="noopener">Directions</a>
+  ${b.u&&b.u!==r?`<a class="btn" href="${esc(b.u)}" target="_blank" rel="noopener">Official site</a>`:''}
+  <button class="btn" type="button" data-share="${esc(id)}" aria-expanded="false" aria-controls="shareBox">Share event</button><button class="btn" type="button" data-contact="${esc(id)}">Report a problem</button></div>
+  <div class="sharebox" id="shareBox" hidden><span class="note">Share by</span><a class="btn" href="${esc(shareSms(x))}">Text message</a><a class="btn" href="${esc(shareMail(x))}">Email</a></div>
+  ${hotelHTML(x)}
+  ${foodHTML(x)}
+  ${shopHTML(x)}
+  ${packHTML(x)}
+  ${canEdit?`<div class="acts"><button class="btn" type="button" data-edit="${esc(id)}">Edit event</button><button class="btn" type="button" data-del="${esc(id)}">Delete event</button></div>`:''}
+  <p class="note" style="margin:0">Fees, deadlines and schedules are on the organizer's site. My events is private: only you can see what you mark here.</p></div>`;
+  if($('ov').hidden){$('ov').hidden=false;$('sheet').querySelector('[data-close]').focus()}}
+const closeD=()=>{$('ov').hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()};
+
+// ---- my calendar, private per person ----
+let wq=Promise.resolve();
+const pushPlan=id=>{if(!sb||!uid||!id)return;const v=plan[id];const me0=uid;
+  wq=wq.then(()=>v?run(sb.from('plans').upsert(schemaPlus?{user_id:me0,event_id:id,status:v.s,who:v.w||[]}:{user_id:me0,event_id:id,status:v.s},{onConflict:'user_id,event_id'})):run(sb.from('plans').delete().eq('user_id',me0).eq('event_id',id)))
+    .catch(e=>{if(/free_limit/.test(String(e&&e.message))){loadPlan();openUpgrade('limit');return}toast('Couldn\'t save that to My events. '+why(e));loadPlan()})};
+function setStatus(id,s,quiet){if(s&&!plan[id]&&atLimit()){if(!quiet)openUpgrade('limit');return}setTimeout(()=>{if(F.mine)renderChips()},0);if(!byId[id])return;if(st(id)===s)s=null;if(s)plan[id]={s,t:Date.now(),w:(plan[id]&&plan[id].w)||(DANCERS.length===1?[DANCERS[0].id]:mineD!=='all'&&DID[mineD]?[mineD]:[])};else delete plan[id];if(s==='going'&&promptFor===id)promptFor=null;
+  persistLocal();pushPlan(id);if(!quiet)toast(s==='going'?'Marked as signed up':s==='want'?'Added to Want to go':'Removed from My events');
+  if(!$('ov').hidden&&$('sheet').dataset.id===id)openD(id);render()}
+
+// ---- events ----
+document.addEventListener('click',ev=>{const t=ev.target;
+  const rl=t.closest('[data-reglink]');if(rl&&!uid)return;if(rl){const id=rl.dataset.reglink;promptFor=id;setTimeout(()=>{if(!st(id)){setStatus(id,'want',true);toast('Added to Want to go. Mark it signed up once you or your studio have entered.')}else if(!$('ov').hidden&&$('sheet').dataset.id===id)openD(id)},300);return}
+  const s=t.closest('.stub');if(s){lastFocus=s;openD(s.dataset.id);return}
+  const op=t.closest('[data-open]');if(op){lastFocus=op;openD(op.dataset.open);return}
+  const sb=t.closest('[data-st]');if(sb){if(!uid){ssSet('sf-pending-st',JSON.stringify({id:sb.dataset.id,st:sb.dataset.st}));openSignIn('signup','Create a free account to save events to My events. It only takes a minute.');return}setStatus(sb.dataset.id,sb.dataset.st);return}
+  const mf=t.closest('[data-mf]');if(mf){mineF=mineF===mf.dataset.mf?'all':mf.dataset.mf;CAL.mine.sel=null;renderMine();return}
+  if(t.closest('#qNat')){F.kinds=(F.kinds.size===1&&F.kinds.has('nat'))?new Set():new Set(['nat']);applyF();return}
+  if(t.closest('#openF')){openF();return}
+  if(t.closest('[data-fclose]')||t===$('fov')){closeF();return}
+  const up=t.closest('[data-unpill]');if(up){const k=up.dataset.unpill;if(k==='q'){F.q='';$('q').value=''}else if(k==='dates'){F.from='';F.to=''}else if(F[k] instanceof Set)F[k]=new Set();else F[k]=false;applyF();return}
+  const pr=t.closest('[data-preset]');if(pr){const[f,to]=pr.dataset.preset.split('|');if(F.from===f&&F.to===to){F.from='';F.to=''}else{F.from=f;F.to=to}applyF();return}
+  const nn=t.closest('[data-none]');if(nn){F[nn.dataset.none]=new Set();applyF();return}
+  if(t.id==='fReset'){resetF();return}
+  const m=t.closest('[data-m]');if(m){const S=CAL[m.dataset.cal]||CAL.all;S.m=new Date(S.m.getFullYear(),S.m.getMonth()+Number(m.dataset.m),1);S.sel=null;render();return}
+  const d=t.closest('[data-day]');if(d){const S=CAL[d.dataset.cal]||CAL.all;S.sel=S.sel===d.dataset.day?null:d.dataset.day;render();return}
+  const p=t.closest('[data-reg]');if(p){F.regs=new Set([p.dataset.reg]);applyF();location.hash='list';return}
+  const ed=t.closest('[data-edit]');if(ed){$('ov').hidden=true;startEdit(ed.dataset.edit);return}
+  const dl=t.closest('[data-del]');if(dl){if(!arm(dl,'Tap again to delete'))return;$('ov').hidden=true;del([dl.dataset.del]);return}
+  const pa=t.closest('[data-past]');if(pa){const ids=ALL.filter(x=>x.e<today).map(x=>x.id);if(!arm(pa,`Delete ${ids.length}?`))return;del(ids);return}
+  const oe=t.closest('[data-oedit]');if(oe){const k=oe.dataset.oedit,o=B[k];if(!o)return;editOrg=k;$('oGroup').value=o.g;$('oName').value=o.n;$('oShort').value=o.s;$('oParent').value=o.o;$('oUrl').value=o.u;$('oReg').value=o.r;$('oColor').value=o.c;$('orgTitle').textContent='Editing '+o.s;$('orgSave').textContent='Save organizer';$('orgCancel').hidden=false;$('orgForm').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const od=t.closest('[data-odel]');if(od){if(!arm(od,'Tap again'))return;const k=od.dataset.odel;deleteRows('orgs',[k]).then(()=>toast('Organizer deleted'),e=>toast('Couldn\'t delete. '+why(e)));return}
+  const cp=t.closest('[data-copy]');if(cp){const x=byId[cp.dataset.copy];if(!x)return;const txt=`${org(x).n}\n${range(x)}, ${x.s.getFullYear()}\n${noVenue(x.ven)?'Venue not posted yet':x.ven}\n${place(x)}\n${org(x).u}`;
+    try{navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast('Copy isn\'t allowed here'))}catch(e){toast('Copy isn\'t allowed here')}return}
+  if(t.closest('[data-close]')||t===$('ov')){closeD();return}
+  if(t.id==='toastU'&&undoFn){const f=undoFn;undoFn=null;$('toast').hidden=true;f();return}
+  if(t.id==='clear'){resetF()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ov').hidden)closeD();else if(!$('fov').hidden)closeF()});
+let qt;const setQ=v=>{F.q=v.trim();clearTimeout(qt);qt=setTimeout(()=>{saveF();renderChips();render()},120)};
+$('q').addEventListener('input',e=>{setQ(e.target.value)});
+$('fQ').addEventListener('input',e=>{$('q').value=e.target.value;setQ(e.target.value)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.ck){const set=F[t.dataset.ck];if(t.checked)set.add(t.value);else set.delete(t.value);applyF();return}
+  if(t.id==='fFrom'){F.from=t.value;applyF();return}
+  if(t.id==='fTo'){F.to=t.value;applyF();return}
+  if(t.id==='fOpen'){F.open=t.checked;applyF();return}
+  if(t.id==='fVen'){F.ven=t.checked;applyF();return}
+  if(t.id==='fLink'){F.link=t.checked;applyF();return}
+  if(t.id==='fMine'){F.mine=t.checked;applyF();return}
+  if(t.id==='qState'){if(t.value!=='__multi'){F.regs=t.value?new Set([t.value]):new Set();applyF()}return}
+  if(t.id==='qOrg'){if(t.value!=='__multi'){F.orgs=t.value?new Set([t.value]):new Set();applyF()}return}
+  if(t.id==='qWhen'){if(t.value==='__custom')return;if(!t.value){F.from='';F.to=''}else{const p=datePresets().find(p=>p.id===t.value);if(p){F.from=p.f;F.to=p.t}}applyF();return}});
+$('oSearch').addEventListener('input',renderPanel);
+$('rSearch').addEventListener('input',renderPanel);
+window.addEventListener('hashchange',()=>{CAL.all.sel=null;CAL.mine.sel=null;render();const bar=document.querySelector('.bar');if(bar&&window.scrollY>bar.offsetTop)window.scrollTo({top:bar.offsetTop,behavior:'smooth'})});
+
+// curtain folds
+let fo='';for(let i=0;i<2;i++)fo+=`<rect x="${i*38}" y="0" width="40" height="420" fill="url(#fold)"/>`;
+for(let i=0;i<3;i++)fo+=`<rect x="${1200-(i+1)*38}" y="0" width="40" height="420" fill="url(#fold)"/>`;
+$('folds').innerHTML=fo;
+
+// ---- sign-in and data (Supabase) ----
+const CFG=window.STAGEFINDER_CONFIG||{};
+const PROV=CFG.providers||{};
+const SITE=location.origin+location.pathname;
+let unsubNote='',rt=null,pt=null,authMode='signin',authMsg='',authErr=false,authBusy=false,recovering=false,lastEmail='';
+
+async function fetchAll(t,order){const out=[];for(let i=0;;i+=1000){const d=await run(sb.from(t).select('*').order(order).range(i,i+999));out.push(...d);if(d.length<1000)break}return out}
+const detail=e=>{const c=e&&e.code?String(e.code):'',m=e&&e.message?String(e.message):String(e||'');return (c||m)?' ('+(c?c+': ':'')+m.slice(0,160)+')':''};
+const shim=(rows,f)=>({docs:rows.map(r=>({id:r.id,data:()=>f(r)}))});
+async function loadAll(){const me0=uid;const[o,e]=await Promise.all([fetchAll('orgs','id'),fetchAll('events','id')]);if(uid!==me0)return;
+  parseOrgs(shim(o,fromOrgRow));parseEvents(shim(e,fromEvRow));gotOrgs=gotEvents=true;failed='';onData();
+  const open=$('sheet').dataset.id;if(!$('ov').hidden&&open){if(byId[open])openD(open);else closeD()}}
+function soon(ms){clearTimeout(rt);rt=setTimeout(()=>{if(!sb||!uid)return;loadAll().catch(e=>{if(!ready()){failed='The schedule couldn\'t be loaded. '+why(e)+detail(e);render()}else status('Couldn\'t refresh the schedule. '+why(e))})},ms==null?400:ms)}
+async function loadPlan(){if(!sb||!uid)return;const me0=uid;try{await wq;const rows=await fetchAll('plans','event_id');if(uid!==me0)return;
+  const items={};rows.forEach(r=>{if(r.status==='want'||r.status==='going')items[r.event_id]={s:r.status,t:Date.parse(r.updated_at)||0,w:Array.isArray(r.who)?r.who:[]}});
+  plan=items;persistLocal();render();const open=$('sheet').dataset.id;if(!$('ov').hidden&&open&&byId[open])openD(open)}catch(e){}}
+function planSoon(ms){clearTimeout(pt);pt=setTimeout(loadPlan,ms==null?600:ms)}
+function listen(){try{if(chan)sb.removeChannel(chan);
+  chan=sb.channel('sf-live-'+uid)
+    .on('postgres_changes',{event:'*',schema:'public',table:'orgs'},()=>soon())
+    .on('postgres_changes',{event:'*',schema:'public',table:'events'},()=>soon())
+    .on('postgres_changes',{event:'*',schema:'public',table:'plans',filter:'user_id=eq.'+uid},()=>planSoon())
+    .on('postgres_changes',{event:'*',schema:'public',table:'dancers',filter:'user_id=eq.'+uid},()=>loadDancers())
+    .subscribe()}catch(e){chan=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid){soon(0);planSoon(0)}});
+
+// ---- browsing without an account ----
+async function startGuest(){guest=true;uid=null;me=null;canEdit=false;plan={};hideAuth();paintAcct();render();
+  if(unsubNote){const n=unsubNote;unsubNote='';setTimeout(()=>toast(n),600)}
+  try{await loadAll();if(uid||!guest)return;
+    if(authMsg)openSignIn(authMode==='signup'?'signup':'signin',authMsg,authErr);openPending()}
+  catch(e){if(uid||!guest)return;guest=false;showAuth('signin')}} // database not opened to visitors yet: sign-in first, as before
+function openSignIn(mode,msg,err){closeAcct();$('ov').hidden=true;authMsg=msg||'';authErr=!!err;showAuth(mode||'signin');const f=$('aEmail');if(f)setTimeout(()=>f.focus(),30)}
+function closeSignIn(){if(!guest)return;authMsg='';authErr=false;ssDel('sf-pending-st');ssDel('sf-open-weekly');hideAuth();render()}
+function applyPendingSt(){const raw=ssGet('sf-pending-st');if(!raw||!uid||!ready())return;ssDel('sf-pending-st');
+  try{const p=JSON.parse(raw);if(byId[p.id]&&(p.st==='want'||p.st==='going')&&st(p.id)!==p.st){setStatus(p.id,p.st);openD(p.id)}}catch(e){}}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-signin]');if(s){openSignIn(s.dataset.signin);return}if(e.target.closest('[data-aclose]'))closeSignIn()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guest&&!$('auth').hidden)closeSignIn()});
+async function startSession(ses){
+  stopConfirm();guest=false;uid=ses.user.id;me=ses.user;db=sb;const me0=uid;
+  try{plan=cleanPlan(JSON.parse(localStorage.getItem('sf-plan-'+uid)||'{}'))}catch(e){plan={}}
+  hideAuth();paintAcct();render();
+  const timer=setTimeout(()=>{if(!ready())status('The schedule is taking longer than usual to load. It will appear as soon as it arrives.')},10000);
+  try{let p=null;schemaPlus=schemaAlerts=false;try{p=await run(sb.from('profiles').select('is_admin,plan,plus_until,alerts,alert_region').eq('id',uid).maybeSingle());schemaPlus=schemaAlerts=true}catch(e){try{p=await run(sb.from('profiles').select('is_admin,plan,plus_until').eq('id',uid).maybeSingle());schemaPlus=true}catch(e2){p=await run(sb.from('profiles').select('is_admin').eq('id',uid).maybeSingle())}}
+    alertsOn=!(p&&p.alerts===false);alertRegion=(p&&p.alert_region)||'';
+    alertMulti=false;alertRegions=alertRegion?[alertRegion]:[];if(schemaAlerts){try{const q=await run(sb.from('profiles').select('alert_regions').eq('id',uid).maybeSingle());if(q&&Array.isArray(q.alert_regions)){alertMulti=true;alertRegions=q.alert_regions}}catch(e){}}
+    if(uid!==me0)return;canEdit=!!(p&&p.is_admin);isPlus=!!(p&&p.plan==='plus'&&(!p.plus_until||Date.parse(p.plus_until)>Date.now()))}catch(e){canEdit=false}
+  loadWeekly(me0);if(unsubNote){const n=unsubNote;unsubNote='';setTimeout(()=>toast(n),600)}
+  if(schemaPlus)loadDancers();if(PUSH&&pushWanted())pushOn(false).catch(()=>{});
+  try{await loadAll()}catch(e){if(uid!==me0)return;failed='The schedule couldn\'t be loaded. '+why(e)+detail(e);console.error('Stage Finder load error',e);render()}
+  clearTimeout(timer);if(uid!==me0)return;if(ready())status('');
+  loadPlan().then(applyPendingSt);listen();if(PLUS_RETURN)waitForPlus(me0)}
+function endSession(){
+  if(chan&&sb){try{sb.removeChannel(chan)}catch(e){}}chan=null;clearTimeout(rt);clearTimeout(pt);
+  adRows=null;adAt=0;giftRows=null;giftAt=0;if($('gList'))$('gList').innerHTML='';if($('gMsg'))$('gMsg').textContent='';uid=null;me=null;db=null;canEdit=false;isPlus=false;schemaPlus=false;schemaAlerts=false;alertsOn=true;alertRegion='';alertMulti=false;alertRegions=[];schemaWeekly=false;weeklyOn=true;weeklyRegion='';weeklyRegions=[];weeklyMulti=false;weeklyLoaded=false;DANCERS=[];DID={};mineD='all';B={};ALL=[];E=[];byId={};plan={};gotOrgs=gotEvents=false;failed='';promptFor=null;
+  $('ov').hidden=true;$('fov').hidden=true;closeAcct();status('');
+  if(location.hash==='#manage')history.replaceState(null,'',location.pathname+location.search+'#list')}
+function handleSession(ses){
+  if(recovering)return;
+  if(ses&&ses.user){if(ses.user.id!==uid){if(uid)endSession();startSession(ses)}else{me=ses.user;paintAcct()}}
+  else{if(uid)endSession();if(authMode==='setup'){showAuth('setup');return}
+    if(['signup','forgot','sent','reset'].includes(authMode)&&!$('auth').hidden){paintAuth();return}
+    if(!guest)startGuest()}}
+
+// ---- sign-in screen ----
+const GSVG='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const ASVG='<svg width="18" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.4zM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>';
+const pwField=(id,ac)=>`<div class="pw"><input id="${id}" type="password" autocomplete="${ac}" required minlength="8"><button type="button" data-showpw aria-pressed="false" aria-label="Show password">Show</button></div>`;
+function showAuth(mode){authMode=mode;closeAcct();document.body.classList.add('out');$('auth').hidden=false;paintAuth()}
+function hideAuth(){$('auth').hidden=true;document.body.classList.remove('out')}
+function paintAuth(){const m=authMode;const msg=`<p class="amsg${authErr?' err':''}" id="aMsg" role="${authErr?'alert':'status'}">${esc(authMsg)}</p>`;let h='';
+  if(m==='setup')h=`<div class="acard"><h2>Almost ready</h2><p>Stage Finder isn't connected to its database yet. Open <b>config.js</b>, paste in your Supabase project URL and anon key, and reload this page.</p><p class="note">SETUP.md walks through it step by step.</p></div>`;
+  else if(m==='signin'||m==='signup'){const up=m==='signup';
+    const os=IN_APP?'':(PROV.google?`<button class="obtn" type="button" data-oauth="google">${GSVG}Continue with Google</button>`:'')+(PROV.apple?`<button class="obtn apple" type="button" data-oauth="apple">${ASVG}Continue with Apple</button>`:'');
+    h=`<div class="acard"><div class="atabs" role="tablist" aria-label="Sign in or create an account"><button type="button" role="tab" data-amode="signin" aria-selected="${!up}">Sign in</button><button type="button" role="tab" data-amode="signup" aria-selected="${up}">Create account</button></div>
+    ${os}${os?'<div class="or">or use your email</div>':''}
+    <form class="af" id="aForm" novalidate><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required value="${esc(lastEmail)}">
+    <label for="aPass" style="margin-top:6px">Password</label>${pwField('aPass',up?'new-password':'current-password')}
+    ${up?'<span class="note">At least 8 characters.</span>':''}${msg}
+    <button class="asub" type="submit" style="margin-top:8px">${up?'Create account':'Sign in'}</button></form>
+    ${up?'<p class="note" style="text-align:center">Free for dancers, parents and studios. Includes a Monday email with your saved events and new events near you.</p>':'<button class="alink" type="button" data-amode="forgot">Forgot password?</button>'}</div>`}
+  else if(m==='forgot')h=`<div class="acard"><h2>Reset your password</h2><p class="note">Enter your email and we'll send you a link to choose a new password.</p>
+    <form class="af" id="aForm" novalidate><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required value="${esc(lastEmail)}">${msg}<button class="asub" type="submit" style="margin-top:8px">Send reset link</button></form>
+    <button class="alink" type="button" data-amode="signin">Back to sign in</button></div>`;
+  else if(m==='reset')h=`<div class="acard"><h2>Choose a new password</h2><form class="af" id="aForm" novalidate><label for="aPass">New password</label>${pwField('aPass','new-password')}<span class="note">At least 8 characters.</span>${msg}<button class="asub" type="submit" style="margin-top:8px">Save new password</button></form></div>`;
+  else if(m==='sent')h=`<div class="acard"><h2>Check your email</h2><p>${esc(authMsg)}</p>${confirmWatch?`<p class="note">You can open the link on any device, like your phone. This page signs you in by itself once your email is confirmed.</p><button class="asub" type="button" id="aConfirmed">I've confirmed my email</button><p class="amsg" id="aMsg2" role="status"></p><button class="alink" type="button" data-amode="signin">Back to sign in</button>`:'<button class="asub" type="button" data-amode="signin">Back to sign in</button>'}</div>`;
+  if(showAppBadge&&(m==='signin'||m==='signup'))h+=`<div class="aapp"><span>Also on iPhone</span>${appBadge()}</div>`;
+  $('aBody').innerHTML=h+(guest&&m!=='setup'&&m!=='reset'?'<button class="aback" type="button" data-aclose>Keep browsing without an account</button>':'');
+  const x=$('aCloseX');if(x)x.hidden=!(guest&&m!=='setup'&&m!=='reset')}
+function say(t,err){authMsg=t;authErr=!!err;const el=$('aMsg');if(!el){paintAuth();return}el.textContent=t;el.className='amsg'+(err?' err':'');el.setAttribute('role',err?'alert':'status')}
+function busy(on){authBusy=on;document.querySelectorAll('#auth .asub,#auth .obtn').forEach(b=>b.disabled=on)}
+const authWhy=e=>{const m=String(e&&e.message||''),c=String(e&&e.code||'');
+  if(c==='invalid_credentials'||/invalid login credentials/i.test(m))return 'That email and password don\'t match. Try again, or reset your password.';
+  if(c==='email_not_confirmed'||/email not confirmed/i.test(m))return 'Please confirm your email first. Open the link we sent you.';
+  if(c==='user_already_exists'||/already registered|already exists/i.test(m))return 'There\'s already an account with this email. Sign in instead.';
+  if(c==='same_password'||/different from the old/i.test(m))return 'Choose a password that\'s different from your old one.';
+  if(c==='weak_password'||/password/i.test(m)&&/weak|short|at least|characters/i.test(m))return 'Choose a stronger password with at least 8 characters.';
+  if((e&&e.status===429)||/rate limit|too many/i.test(m)||/rate_limit/.test(c))return 'Too many tries. Wait a minute, then try again.';
+  if(/provider is not enabled|unsupported provider/i.test(m))return 'That sign-in option isn\'t switched on yet.';
+  if(c==='signup_disabled'||/signups not allowed/i.test(m))return 'New accounts are closed right now.';
+  if(/fetch|network|load failed/i.test(m))return 'Can\'t reach Stage Finder. Check your internet connection.';
+  return m||'Something went wrong. Please try again.'};
+// After signing up here, keep checking whether the email has been confirmed (maybe on a phone),
+// and sign this page in as soon as it is. The password is kept only in this page's memory, for 15 minutes.
+let confirmWatch=null;
+function stopConfirm(){if(confirmWatch){clearInterval(confirmWatch.t);confirmWatch=null}}
+function watchConfirm(email,pass){stopConfirm();confirmWatch={email,pass,until:Date.now()+15*60000,busy:false,t:setInterval(()=>tryConfirm(false),15000)}}
+async function tryConfirm(manual){const w=confirmWatch;if(!w||!sb)return;if(uid){stopConfirm();return}
+  if(Date.now()>w.until){stopConfirm();if(manual)say('Please sign in with your email and password.',false);return}
+  if(w.busy)return;w.busy=true;const m2=$('aMsg2');if(manual&&m2)m2.textContent='Checking…';
+  try{const r=await sb.auth.signInWithPassword({email:w.email,password:w.pass});
+    if(!r.error){stopConfirm();setTimeout(()=>toast('Your email is confirmed. You\'re signed in.'),400);return}
+    const c=String(r.error.code||''),msg=String(r.error.message||'');
+    if(c==='email_not_confirmed'||/not confirmed/i.test(msg)){if(manual&&m2)m2.textContent='Not confirmed yet. Open the link in the email, then try again.'}
+    else if(/rate|too many/i.test(msg)){if(manual&&m2)m2.textContent='Please wait a moment and try again.'}
+    else{stopConfirm();if(manual&&m2)m2.textContent=authWhy(r.error)}}
+  catch(e){}finally{if(confirmWatch)confirmWatch.busy=false}}
+window.addEventListener('focus',()=>tryConfirm(false));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tryConfirm(false)});
+document.addEventListener('click',e=>{if(e.target.id==='aConfirmed')tryConfirm(true)});
+function alreadyHave(email){lastEmail=email;authMode='signin';authMsg=`There's already a Stage Finder account for ${email}. Sign in below with your password. Forgot it? Tap "Forgot password?" If you made the account with Google or Apple, use that button instead.`;authErr=false;paintAuth();const p=$('aPass');if(p)p.focus()}
+async function submitAuth(){if(authBusy||!sb)return;const m=authMode,em=$('aEmail'),pw=$('aPass');const email=em?em.value.trim():'',pass=pw?pw.value:'';if(em)lastEmail=email;
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Enter a valid email address.',true);em.focus();return}
+  if(pw&&m!=='signin'&&pass.length<8){say('Use at least 8 characters for your password.',true);pw.focus();return}
+  if(pw&&m==='signin'&&!pass){say('Enter your password.',true);pw.focus();return}
+  busy(true);
+  try{
+    if(m==='signin'){const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;say('',false)}
+    else if(m==='signup'){const r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:SITE}});
+      if(r.error&&(r.error.code==='user_already_exists'||/already (been )?registered|already exists/i.test(r.error.message||''))){alreadyHave(email);busy(false);return}
+      if(r.error)throw r.error;
+      // Supabase answers a sign-up for an email that already has an account with a user that has no identities, and sends nothing.
+      const u=r.data&&r.data.user;if(u&&!r.data.session&&Array.isArray(u.identities)&&u.identities.length===0){alreadyHave(email);busy(false);return}
+      if(!r.data||!r.data.session){watchConfirm(email,pass);authMsg=`We sent a link to ${email}. Open it to finish creating your account. It can take a minute, so check your spam folder too.`;authErr=false;showAuth('sent')}}
+    else if(m==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE});if(r.error)throw r.error;
+      authMsg=`If there's an account for ${email}, a reset link is on its way. Check your spam folder if it doesn't arrive.`;authErr=false;showAuth('sent')}
+    else if(m==='reset'){const r=await sb.auth.updateUser({password:pass});if(r.error)throw r.error;recovering=false;authMsg='';authErr=false;
+      let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(x){}handleSession(ses);toast('Password updated')}
+  }catch(e){say(authWhy(e),true)}
+  busy(false)}
+async function oauth(p){if(authBusy||!sb)return;busy(true);try{const r=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:SITE}});if(r.error)throw r.error}catch(e){say(authWhy(e),true);busy(false)}}
+$('auth').addEventListener('click',e=>{const t=e.target;
+  const md=t.closest('[data-amode]');if(md){const em=$('aEmail');if(em)lastEmail=em.value.trim();authMsg='';authErr=false;showAuth(md.dataset.amode);const f=$('aEmail')||$('aPass');if(f&&md.dataset.amode!=='sent')f.focus();return}
+  const sp=t.closest('[data-showpw]');if(sp){const i=$('aPass');const on=i.type==='password';i.type=on?'text':'password';sp.textContent=on?'Hide':'Show';sp.setAttribute('aria-pressed',String(on));sp.setAttribute('aria-label',on?'Hide password':'Show password');return}
+  const oa=t.closest('[data-oauth]');if(oa){oauth(oa.dataset.oauth);return}});
+$('auth').addEventListener('submit',e=>{e.preventDefault();submitAuth()});
+
+// ---- account menu ----
+const provName=u=>{const p=(u&&u.app_metadata&&u.app_metadata.provider)||'email';return p==='google'?'Google':p==='apple'?'Apple':'email'};
+function paintAcct(){const e=(me&&me.email)||'';$('joinBtn').hidden=!!uid||!guest;$('acctBtn').classList.toggle('in',!uid);$('acctBtn').setAttribute('aria-label',uid?'Your account':'Sign in');$('acctI').textContent=(e[0]||'•').toUpperCase();$('acctE').textContent=uid?(e||'Account'):'Sign in'}
+function openAcct(){const e=(me&&me.email)||'Signed in';
+  $('amenu').innerHTML=`<div><span class="note">Signed in with ${esc(provName(me))}</span><div class="who">${esc(e)}</div></div>${canEdit?'<span class="note">You\'re an editor, so the Manage tab is yours.</span>':''}${planLine()}${alertBox()}${weeklyBox()}
+  <button class="btn" type="button" id="aOut">Sign out</button><button class="btn danger" type="button" id="aDel">Delete my account</button><span class="note">Deleting removes your account and your saved events for good.${isPlus&&payOn()?' <b>Cancel Plus under Manage subscription first</b>: deleting your account doesn\'t stop the subscription.':isPlus&&IN_APP?' If you pay for Plus, cancel it first: deleting your account doesn\'t stop the subscription.':''}</span>`;
+  const r=$('acctBtn').getBoundingClientRect();let mt=Math.round(r.bottom+8);if(innerHeight-mt<280)mt=12;$('amenu').style.top=mt+'px';$('amenu').style.maxHeight=Math.max(160,innerHeight-mt-12)+'px';$('amenu').hidden=false;$('acctBtn').setAttribute('aria-expanded','true');$('aOut').focus()}
+function closeAcct(){$('amenu').hidden=true;$('acctBtn').setAttribute('aria-expanded','false')}
+
+// ---- push notifications (iPhone app) ----
+const PUSH=capPlugin('PushNotifications');let pushToken=null,pushWired=false;
+const pushWanted=()=>{try{return localStorage.getItem('sf-push')==='1'}catch(e){return false}};
+const setPushWanted=v=>{try{v?localStorage.setItem('sf-push','1'):localStorage.removeItem('sf-push')}catch(e){}};
+function wirePush(){if(!PUSH||pushWired)return;pushWired=true;
+  PUSH.addListener('registration',async t=>{pushToken=t&&t.value;if(!pushToken||!sb||!uid)return;
+    try{await run(sb.rpc('register_push_device',{p_token:pushToken,p_platform:APP_OS||'ios'}))}catch(e){if(pushWanted())toast('Couldn\'t switch on notifications. '+why(e))}});
+  PUSH.addListener('registrationError',()=>{if(pushWanted())toast('Couldn\'t switch on notifications on this phone')});
+  PUSH.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};const id=d.event_id;
+    if(id){const go=()=>{if(byId[id])openD(id);else setTimeout(go,500)};go()}else if(d.view)location.hash=String(d.view)})}
+async function pushOn(ask){if(!PUSH||!uid)return false;wirePush();
+  let p=await PUSH.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale'){if(!ask)return false;p=await PUSH.requestPermissions()}
+  if(p.receive!=='granted')return false;await PUSH.register();return true}
+async function pushOff(){if(!PUSH)return;try{if(pushToken&&sb&&uid)await run(sb.rpc('unregister_push_device',{p_token:pushToken}))}catch(e){}}
+function pushRow(){if(!PUSH)return '';return `<label class="tg" for="aPush"><input type="checkbox" id="aPush" ${pushWanted()?'checked':''}>Notifications on this iPhone</label>`}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='aPush')return;
+  if(t.checked){setPushWanted(true);const ok=await pushOn(true).catch(()=>false);
+    if(!ok){setPushWanted(false);t.checked=false;toast('Notifications are off for Stage Finder. Turn them on in the iPhone Settings app, then try again.')}else toast('Notifications on for this iPhone')}
+  else{setPushWanted(false);await pushOff();toast('Notifications off for this iPhone')}});
+
+async function signOut(local){if(PUSH&&pushToken)await pushOff();const u=uid;try{await sb.auth.signOut(local?{scope:'local'}:undefined)}catch(e){}
+  if(u){try{localStorage.removeItem('sf-plan-'+u)}catch(e){}}endSession();authMsg='';authErr=false;authMode='signin';guest=false;startGuest()}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.closest('#acctBtn')){if(!uid){openSignIn('signin');return}$('amenu').hidden?openAcct():closeAcct();return}
+  if(t.id==='aOut'){closeAcct();await signOut(false);return}
+  if(t.id==='aDel'){if(!arm(t,'Tap again to delete for good'))return;t.disabled=true;
+    try{await run(sb.rpc('delete_my_account'));closeAcct();await signOut(true);setTimeout(()=>toast('Your account and calendar have been deleted.'),300)}
+    catch(x){t.disabled=false;toast('Couldn\'t delete your account. '+why(x))}return}
+  if(!$('amenu').hidden&&t.isConnected&&!t.closest('#amenu'))closeAcct()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amenu').hidden){closeAcct();$('acctBtn').focus()}});
+
+// ---- start ----
+function onData(){if(!ready())return;status('');renderChips();render();if(pendingUpd)openPendingUpd();openPending()}
+async function boot(){paintGetApp();
+  const h=location.hash,hp=new URLSearchParams(h.replace(/^#/,'')),qp=new URLSearchParams(location.search);
+  if(h.startsWith('#apply=')){try{pendingUpd=decodeURIComponent(h.slice(7))}catch(e){pendingUpd=h.slice(7)}}
+  if(hp.get('type')==='recovery')recovering=true;
+  const evq=qp.get('event'),unsq=qp.get('unsub'),wkq=qp.get('weekly');
+  if(evq)ssSet('sf-open-event',evq);if(wkq)ssSet('sf-open-weekly','1');
+  if(evq||unsq!==null||wkq){['event','unsub','weekly'].forEach(k=>qp.delete(k));history.replaceState(null,'',location.pathname+(qp.toString()?'?'+qp:'')+(location.hash||''))}
+  const errd=hp.get('error_description')||qp.get('error_description');
+  if(errd){authErr=true;authMsg=/expired|invalid/i.test(errd)?'That link has expired or was already used. Request a new one.':errd.replace(/\+/g,' ')}
+  if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){showAuth('setup');return}
+  if(!window.supabase||typeof window.supabase.createClient!=='function'){authErr=true;authMsg='Stage Finder couldn\'t finish loading. Check your connection and reload.';showAuth('signin');return}
+  try{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){showAuth('setup');return}
+  if(unsq){let ok=null;try{const r=await sb.rpc('weekly_unsubscribe',{p_token:unsq});ok=r.error?null:!!r.data}catch(e){}
+    unsubNote=ok?'You\'re unsubscribed from the weekly email. You can switch it back on anytime in your account menu.':ok===false?'That unsubscribe link has expired. Sign in and switch off "Weekly email" in your account menu.':'We couldn\'t unsubscribe you with that link. Sign in and switch off "Weekly email" in your account menu.';
+    if(!ok){authMsg=unsubNote;authErr=true;unsubNote=''}}
+  sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;authMsg='';authErr=false;showAuth('reset');return}handleSession(ses)},0)});
+  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  if(/access_token|refresh_token|error_description|type=/.test(h))history.replaceState(null,'',location.pathname+'#list');
+  if(qp.get('error_description')||qp.get('error'))history.replaceState(null,'',location.pathname+location.hash);
+  if(recovering){if(ses)showAuth('reset');else{recovering=false;authErr=true;authMsg=authMsg||'That reset link has expired. Request a new one.';showAuth('forgot')}return}
+  handleSession(ses)}
+$('q').value=F.q;render();boot();
+
+}
+</script>
+</body>
+</html>
