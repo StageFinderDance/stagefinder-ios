@@ -3,8 +3,11 @@
   "appName": "Stage Finder",
   "webDir": "www",
   "server": {
-    "url": "https://www.stagefinderdance.com/?source=ios",
-    "allowNavigation": ["www.stagefinderdance.com", "stagefinderdance.com", "oyiissceumzmawbiurwr.supabase.co", "appleid.apple.com"]
+    "url": "https://www.stagefinderdance.com/?source=ios&shell=2",
+    "allowNavigation": [
+      "www.stagefinderdance.com",
+      "stagefinderdance.com"
+    ]
   },
   "ios": {
     "contentInset": "never",
@@ -12,7 +15,17 @@
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#3f0513", "showSpinner": false },
-    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#3f0513",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
   }
 }
