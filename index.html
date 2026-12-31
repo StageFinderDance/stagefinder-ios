@@ -37,6 +37,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="out">
 
@@ -195,6 +196,7 @@ select.chip{appearance:none;padding-right:30px;background:var(--card) url("data:
     <a href="#places" data-v="places">By location</a>
     <a href="#mine" data-v="mine">My events <i id="savedN">0</i></a>
     <a href="#manage" data-v="manage" id="manageTab" hidden>Manage</a>
+    <button class="tabc tplus" type="button" data-plus id="plusTab">Plus</button>
     <button class="tabc" type="button" data-contact="">Contact</button>
   </div>
   <button class="join" id="joinBtn" type="button" data-signin="signup" hidden><span class="jl">Create free account</span><span class="js">Join free</span></button>
@@ -479,7 +481,7 @@ select.chip{appearance:none;padding-right:30px;background:var(--card) url("data:
     <span id="srcs"></span>
     <span class="fc">Missing a competition or spotted a mistake? <button class="clear" type="button" data-contact="">Contact us</button></span>
     <span class="fc" id="getApp" hidden></span>
-    <span class="fc"><a href="support.html">Help</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="advertise">Advertise with us</a></span>
+    <span class="fc"><span id="plusFoot"><a href="#" data-plus>What's in Plus</a> · </span><a href="support.html">Help</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="advertise">Advertise with us</a></span>
   </footer>
 </main>
 
@@ -496,6 +498,7 @@ select.chip{appearance:none;padding-right:30px;background:var(--card) url("data:
 .plusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .plusbar b{display:block}
 .plusbar span{font-size:14px;color:var(--muted)}
+.calfeed{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}.calfeed summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}.calfeed summary::-webkit-details-marker{display:none}.calfeed[open] summary{padding-bottom:6px}.calin{display:grid;gap:10px;padding:0 0 14px}.calhelp{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}.calhelp ol{margin:8px 0;padding-left:20px}.calhelp li{margin:3px 0}
 .dbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 .dchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
 .dchip i{width:10px;height:10px;border-radius:50%;background:var(--dc,var(--ink))}
@@ -527,7 +530,7 @@ select.chip{appearance:none;padding-right:30px;background:var(--card) url("data:
 .cform input,.cform select,.cform textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:400;width:100%}
 .cto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
 .cto b{overflow-wrap:anywhere}
-.tabs .tabc{flex:none;border:0;background:none;color:var(--accent);font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;margin-left:auto}
+.tabs .tabc{flex:none;border:0;background:none;color:var(--accent);font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;margin-left:auto}.tabc.tplus+.tabc{margin-left:0}
 .fc{display:block;margin-top:8px}
 .row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:15px}
 .row dt{color:var(--muted);font-weight:600}
@@ -1113,6 +1116,7 @@ const FREE_LIMIT=3,MAX_DANCERS=8;
 // Expedia Group Travel Creator Program tracking (Stage Finder's affiliate codes)
 const EXPEDIA_AFF='&affcid=US.DIRECT.PHG.1011l447239.1100l68075&my_ad=AFF.US.DIRECT.PHG.1011l447239.1100l68075&afflid=1100lDNyd8UN&affdtl=PHG.1100lDNyd8UN.PZskMaDgst&clickref=1100lDNyd8UN&ref_id=1100lDNyd8UN';
 const PLUS_PRICE={month:'$2.99',year:'$19.99',save:'44%'};
+const APP_SHELL=(()=>{try{const m=location.search.match(/[?&]shell=(\d+)/);if(m)sessionStorage.setItem('sf-shell',m[1]);return +(sessionStorage.getItem('sf-shell')||1)}catch(e){return 1}})();
 const CAP=window.Capacitor&&typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()!=='web'?window.Capacitor:null;
 const APP_OS=(()=>{if(CAP)return CAP.getPlatform();try{if(/[?&]source=ios\b/.test(location.search))sessionStorage.setItem('sf-app','ios');if(/[?&]source=android\b/.test(location.search)||/^android-app:\/\/com\.stagefinderdance\.app/.test(document.referrer||''))sessionStorage.setItem('sf-app','android');return sessionStorage.getItem('sf-app')||''}catch(e){return /[?&]source=android\b/.test(location.search)?'android':''}})();
 const IN_APP=APP_OS==='android'||APP_OS==='ios';
@@ -1120,7 +1124,7 @@ const IN_APP=APP_OS==='android'||APP_OS==='ios';
 const APP_STORE_URL='https://apps.apple.com/app/id6846555976';
 const showAppBadge=!IN_APP&&!/Android/i.test(navigator.userAgent);
 const appBadge=()=>`<a class="appbadge" href="${APP_STORE_URL}" target="_blank" rel="noopener"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="132" height="44" onerror="this.outerHTML='<span class=&quot;appbadge-t&quot;>Download on the App Store</span>'"></a>`;
-function paintGetApp(){for(const [id,t] of [['getApp','Get Stage Finder on your iPhone:'],['heroApp','Also on iPhone']]){const el=document.getElementById(id);if(!el)continue;el.hidden=!showAppBadge;if(showAppBadge&&!el.firstChild)el.innerHTML='<span>'+t+'</span>'+appBadge()}}
+function paintGetApp(){if(IN_APP){for(const id of ['plusTab','plusFoot']){const el=document.getElementById(id);if(el)el.hidden=true}}for(const [id,t] of [['getApp','Get Stage Finder on your iPhone:'],['heroApp','Also on iPhone']]){const el=document.getElementById(id);if(!el)continue;el.hidden=!showAppBadge;if(showAppBadge&&!el.firstChild)el.innerHTML='<span>'+t+'</span>'+appBadge()}}
 const capPlugin=n=>CAP&&CAP.Plugins&&CAP.Plugins[n]||null;
 // In the Android app, Plus isn't sold (Google Play billing rules). Members keep everything they have.
 const PAY=IN_APP?{monthly:'',yearly:'',manage:''}:(()=>{const p=(window.STAGEFINDER_CONFIG||{}).payments||{};const ok=u=>typeof u==='string'&&/^https:\/\/(buy|billing|checkout)\.stripe\.com\//i.test(u)?u:'';return{monthly:ok(p.monthly),yearly:ok(p.yearly),manage:ok(p.manage)}})();
@@ -1130,9 +1134,10 @@ const payOn=()=>!!(PAY.monthly||PAY.yearly||PAY.manage);
 const manageUrl=()=>PAY.manage+(me&&me.email?(PAY.manage.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(me.email):'');
 const PLUS_FEATURES=[['Unlimited saved events','Save every competition you\'re considering, not just '+FREE_LIMIT+'.',false],
   ['A calendar for each dancer','Add each child, tag who\'s going to each event, and get overlap warnings per dancer.',false],
-  ['Email alerts for your saved events','A heads-up when an event you saved is almost sold out, sells out or gets a waitlist, opens spots again, changes dates or venue, or comes off the schedule.',false],
-  ['New events near you','Be the first to know when a competition is announced in your state.',false],
-  ['Live calendar feed','Your Google or Apple Calendar stays in sync on its own.',true]];
+  ['Alerts when a saved event changes','A heads-up by email, and on your phone in the iPhone app, when an event you saved is almost sold out, sells out or gets a waitlist, opens spots again, changes dates or venue, or comes off the schedule.',false],
+  ['New events in up to 5 places','Be the first to know when a competition is announced in the states and provinces you pick.',false],
+  ['Live calendar feed','Your saved events show up in Google or Apple Calendar and stay up to date on their own.',false]];
+const FREE_INCLUDES=()=>`The free plan includes the full schedule, event details, hotels, food and dance stores near the venue, up to ${FREE_LIMIT} saved events, the Monday email${IN_APP&&APP_OS!=='ios'?'':', and event reminders in the iPhone app'}.`;
 const PAL=[['#d4145a','Pink'],['#7c3aed','Purple'],['#1d4ed8','Blue'],['#0f766e','Teal'],['#15803d','Green'],['#ca8a04','Gold'],['#ea580c','Orange'],['#475569','Slate']];
 // My calendar shows saved events from both sections (Dance Conventions and Dance Teams).
 const myUpcoming=()=>RAW.filter(x=>x.e>=today&&plan[x.id]);
@@ -1141,13 +1146,46 @@ const atLimit=()=>schemaPlus&&!isPlus&&savedCount()>=FREE_LIMIT;
 const whoOf=id=>((plan[id]&&plan[id].w)||[]).filter(d=>DID[d]);
 const shareWho=(a,b)=>!a.length||!b.length||a.some(d=>b.includes(d));
 const whoTags=id=>whoOf(id).map(d=>`<span class="tag dt" style="--dc:${esc(DID[d].color)}">${esc(DID[d].name)}</span>`).join('');
-const alertNote=id=>schemaAlerts&&isPlus&&plan[id]&&byId[id]&&byId[id].e>=today?`<p class="note" style="margin:0">${alertsOn?'🔔 We\'ll email you if this event sells out, changes dates or venue, or comes off the schedule.':'Email alerts are off. Turn them on in the account menu (the circle with your initial).'}</p>`:'';
+const alertNote=id=>alertNote0(id)+remindNote(id);
+// Event reminders (iPhone app): 2 weeks, 1 week, 3 days, 1 day before and the morning of, for "I'm signed up" events. Free and Plus.
+const remindNote=id=>APP_OS==='ios'&&PUSH&&uid&&plan[id]&&plan[id].s==='going'&&byId[id]&&byId[id].e>=today&&(!isPlus||!schemaAlerts||alertsOn)?`<p class="note" style="margin:0">📅 ${pushWanted()?'You\'ll get a reminder on this iPhone':'Get a reminder on this iPhone'} 2 weeks, 1 week, 3 days and 1 day before, and the morning it starts.${pushWanted()?'':' <button class="clear" type="button" data-pushon>Turn on reminders</button>'}</p>`:'';
+const alertNote0=id=>schemaAlerts&&isPlus&&plan[id]&&byId[id]&&byId[id].e>=today?`<p class="note" style="margin:0">${alertsOn?'🔔 We\'ll email you if this event sells out, changes dates or venue, or comes off the schedule.':'Email alerts are off. Turn them on in the account menu (the circle with your initial).'}</p>`:'';
 function whoPicker(id){if(!schemaPlus||!isPlus||!plan[id])return alertNote(id);
   if(!DANCERS.length)return alertNote(id)+'<p class="note" style="margin:0">Add your dancers under My events to tag who\'s going. <button class="clear" type="button" data-dancers>Add dancers</button></p>';
   const w=plan[id].w||[];return alertNote(id)+`<div class="planrow"><small>Who's going?</small><div class="whos">${DANCERS.map(d=>`<button type="button" class="dchip" data-who="${esc(d.id)}" data-id="${esc(id)}" aria-pressed="${w.includes(d.id)}" style="--dc:${esc(d.color)}"><i></i>${esc(d.name)}</button>`).join('')}</div></div>`}
 function plusBar(){if(!schemaPlus)return '';
   if(!isPlus){const n=savedCount();return `<div class="plusbar"><div><b>${n>FREE_LIMIT?`Free plan · ${n} saved events (the free plan now holds ${FREE_LIMIT})`:`Free plan · ${n} of ${FREE_LIMIT} saved events`}</b><span>Plus gives you unlimited events and a calendar for each dancer.</span></div><button class="btn p" type="button" data-plus>See Stage Finder Plus</button></div>`}
-  return `<div class="dbar"><button class="dchip" type="button" data-dfilter="all" aria-pressed="${mineD==='all'}">All dancers</button>${DANCERS.map(d=>`<button class="dchip" type="button" data-dfilter="${esc(d.id)}" aria-pressed="${mineD===d.id}" style="--dc:${esc(d.color)}"><i></i>${esc(d.name)}</button>`).join('')}<button class="clear" type="button" data-dancers>${DANCERS.length?'Manage dancers':'+ Add your dancers'}</button></div>`}
+  return `<div class="dbar"><button class="dchip" type="button" data-dfilter="all" aria-pressed="${mineD==='all'}">All dancers</button>${DANCERS.map(d=>`<button class="dchip" type="button" data-dfilter="${esc(d.id)}" aria-pressed="${mineD===d.id}" style="--dc:${esc(d.color)}"><i></i>${esc(d.name)}</button>`).join('')}<button class="clear" type="button" data-dancers>${DANCERS.length?'Manage dancers':'+ Add your dancers'}</button></div>${calBox()}`}
+// ---- Live calendar feed (Plus): a private link calendar apps subscribe to ----
+let calKey='',calState='',calResetArm=0,calHelp=false;
+// iPhone app 1.0 keeps links to the Supabase address inside the app, so webcal links do nothing there. From 1.0.1 (shell=2) they open Calendar.
+const calNeedsHelp=()=>APP_OS==='ios'&&APP_SHELL<2;
+const calUrl=()=>String(CFG.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/calendar-feed?key='+calKey;
+const isAndroidDev=()=>APP_OS==='android'||/Android/i.test(navigator.userAgent);
+function calInner(){
+  if(calState==='load')return '<p class="note" style="margin:0">Getting your calendar link…</p>';
+  if(calState==='off')return '<p class="note" style="margin:0">The live calendar isn\'t switched on yet. Please try again later.</p>';
+  if(calState==='err')return '<p class="note" style="margin:0">Couldn\'t get your calendar link. <button class="clear" type="button" data-calretry>Try again</button></p>';
+  if(!calKey)return '';
+  const web=calUrl(),wc=web.replace(/^https:/,'webcal:');
+  return `<p class="note" style="margin:0">Your saved events, with dancers and status, appear in your calendar app. They update on their own when you save or remove an event, or an organizer changes one.</p>
+  <div class="acts">${isAndroidDev()?'':calNeedsHelp()?'<button class="btn p" type="button" data-calapple>Subscribe in Apple Calendar</button>':`<a class="btn p" href="${esc(wc)}">Subscribe in Apple Calendar</a>`}<a class="btn${isAndroidDev()?' p':''}" href="${esc('https://calendar.google.com/calendar/r?cid='+encodeURIComponent(wc))}" target="_blank" rel="noopener">Add to Google Calendar</a><button class="btn" type="button" data-calcopy>Copy link</button></div>
+  ${calHelp?`<div class="calhelp"><b>Your calendar link is copied.</b> Now add it to your iPhone:<ol><li>Open the <b>Settings</b> app.</li><li>Tap <b>Apps</b>, then <b>Calendar</b>.</li><li>Tap <b>Calendar Accounts</b>, then <b>Add Account</b>.</li><li>Tap <b>Other</b>, then <b>Add Subscribed Calendar</b>.</li><li>Paste the link into <b>Server</b>, tap <b>Next</b>, then <b>Save</b>.</li></ol><span class="note">Or open stagefinderdance.com in Safari, sign in, and tap Subscribe in Apple Calendar there.</span></div>`:''}
+  <p class="note" style="margin:0">Calendar apps check for changes on their own. Google Calendar can take a few hours. On a phone, add it to Google Calendar from a computer once and it shows on the phone too. Outlook and others: use Copy link and "subscribe from web".</p>
+  <p class="note" style="margin:0">Keep this link private: anyone with it can see your saved events. <button class="clear" type="button" data-calreset>${calResetArm>Date.now()?'Tap again to reset':'Reset link'}</button></p>`}
+const calBox=()=>isPlus&&sb&&uid?`<details class="calfeed" id="calBox"${calKey||calState?' open':''}><summary>📅 Live calendar · see your saved events in Google or Apple Calendar</summary><div class="calin" id="calIn">${calInner()}</div></details>`:'';
+const paintCal=()=>{const el=$('calIn');if(el)el.innerHTML=calInner()};
+async function loadCal(reset){if(!sb||!uid||!isPlus)return;const me0=uid;calState='load';paintCal();
+  try{const k=await run(sb.rpc(reset?'reset_cal_key':'my_cal_key'));if(uid!==me0)return;calKey=String(k||'');calState=calKey?'':'err';
+    if(reset)toast('New calendar link made. Old links stop working; subscribe again with the new one.')}
+  catch(e){if(uid!==me0)return;calState=/my_cal_key|reset_cal_key|function|404|PGRST202/i.test(String(e&&(e.message||e.code)||e))?'off':'err'}
+  paintCal()}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='calBox'&&d.open&&!calKey&&calState!=='load')loadCal(false)},true);
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-calretry]')){loadCal(false);return}
+  if(t.closest('[data-calapple]')){const u=calUrl();calHelp=true;paintCal();try{navigator.clipboard.writeText(u).then(()=>toast('Calendar link copied'),()=>{})}catch(x){}return}
+  if(t.closest('[data-calcopy]')){const u=calUrl();try{navigator.clipboard.writeText(u).then(()=>toast('Calendar link copied'),()=>toast('Copy isn\'t allowed here'))}catch(x){toast('Copy isn\'t allowed here')}return}
+  if(t.closest('[data-calreset]')){if(calResetArm>Date.now()){calResetArm=0;loadCal(true)}else{calResetArm=Date.now()+5000;paintCal();setTimeout(()=>{if(calResetArm&&calResetArm<=Date.now()){calResetArm=0;paintCal()}},5100)}return}});
 const planLine=()=>!schemaPlus?'':isPlus?'<span class="note"><b>Stage Finder Plus</b> · thank you for supporting Stage Finder!</span>'+(payOn()?'<button class="btn" type="button" data-portal>Manage subscription</button>':''):`<span class="note">Free plan · ${savedCount()} of ${FREE_LIMIT} saved events</span><button class="btn" type="button" data-plus>See Stage Finder Plus</button>`;
 async function waitForPlus(me0){history.replaceState(null,'',location.pathname+(location.hash||'#mine'));
   if(isPlus){openUpgrade('');return}toast('Payment received. Switching on Plus…');
@@ -1219,14 +1257,15 @@ async function saveAlertPrefs(patch){const before={alertsOn,alertRegion};if('ale
   catch(e){alertsOn=before.alertsOn;alertRegion=before.alertRegion;toast('Couldn\'t save that. '+why(e));if(!$('amenu').hidden)openAcct()}}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='aAlerts')saveAlertPrefs({alerts:t.checked});if(t.id==='aRegion'){if(alertMulti){if(t.value&&!alertRegions.includes(t.value))saveAlertPlaces([...alertRegions,t.value])}else saveAlertPrefs({alert_region:t.value||null})}});
 function openUpgrade(reason){const n=savedCount(),sh=$('sheet');sh.dataset.id='';sh.dataset.dsheet='';sh.style.setProperty('--bc','#7a0c26');
-  const lead=isPlus?'You have Plus. Thank you for supporting Stage Finder!':reason==='limit'?`You've saved ${n} upcoming events, the most the free plan holds.`:'More for families who follow competitions all season.';
+  const lead=isPlus?'You have Plus. Thank you for supporting Stage Finder!':!uid?'More for families who follow competitions all season. Start with a free account.':reason==='limit'?`You've saved ${n} upcoming events, the most the free plan holds.`:'More for families who follow competitions all season.';
   sh.innerHTML=`<div class="sh"><small>Stage Finder</small><h2 id="dTitle">Stage Finder Plus</h2><div>${esc(lead)}</div><button class="x" type="button" data-close aria-label="Close">×</button></div>
   <div class="sbody"><ul class="plist">${PLUS_FEATURES.map(([t,d,later])=>`<li><b>${esc(t)}${later?' <span class="tag n">Coming soon</span>':''}</b><span>${esc(d)}</span></li>`).join('')}</ul>
-  ${isPlus?(payOn()?'<div class="acts"><button class="btn" type="button" data-portal>Manage or cancel your subscription</button></div>':''):`<div class="prices"><div><b>${PLUS_PRICE.month}</b><span>per month + tax</span></div><div><b>${PLUS_PRICE.year}</b><span>per year + tax, save ${PLUS_PRICE.save}</span></div></div>
-  ${PAY.monthly||PAY.yearly?`<div class="acts">${PAY.yearly?`<a class="btn p" href="${esc(payUrl(PAY.yearly))}">Get Plus yearly · ${PLUS_PRICE.year} + tax</a>`:''}${PAY.monthly?`<a class="btn${PAY.yearly?'':' p'}" href="${esc(payUrl(PAY.monthly))}">Monthly · ${PLUS_PRICE.month} + tax</a>`:''}</div>
-  <p class="note" style="margin:0">Secure checkout by Stripe. Sales tax, where it applies, is added at checkout. Plus turns on as soon as you've paid. Cancel anytime from the account menu.</p>`:IN_APP?`<p class="note" style="margin:0">Plus can't be bought in this app.</p>`:`<p class="note" style="margin:0">Plus is almost ready, but payments aren't open yet. Tap below and we'll email you the day it launches.</p>
-  <div class="acts"><button class="btn p" type="button" id="plusNotify">Tell me when Plus launches</button></div>`}
-  <p class="note" style="margin:0">The free plan keeps the full schedule, event details, hotels and food, and up to ${FREE_LIMIT} saved events.</p>`}</div>`;
+  ${isPlus?(payOn()?'<div class="acts"><button class="btn" type="button" data-portal>Manage or cancel your subscription</button></div>':''):IN_APP?'':`<div class="prices"><div><b>${PLUS_PRICE.month}</b><span>per month + tax</span></div><div><b>${PLUS_PRICE.year}</b><span>per year + tax, save ${PLUS_PRICE.save}</span></div></div>
+  ${!uid?`<div class="acts"><button class="btn p" type="button" data-signin="signup" data-close>Create a free account</button><button class="btn" type="button" data-signin="signin" data-close>Sign in</button></div>
+  <p class="note" style="margin:0">Plus is added to a free account. Create one first, then switch to Plus from the account menu.</p>`:PAY.monthly||PAY.yearly?`<div class="acts">${PAY.yearly?`<a class="btn p" href="${esc(payUrl(PAY.yearly))}">Get Plus yearly · ${PLUS_PRICE.year} + tax</a>`:''}${PAY.monthly?`<a class="btn${PAY.yearly?'':' p'}" href="${esc(payUrl(PAY.monthly))}">Monthly · ${PLUS_PRICE.month} + tax</a>`:''}</div>
+  <p class="note" style="margin:0">Secure checkout by Stripe. Sales tax, where it applies, is added at checkout. Plus turns on as soon as you've paid. Cancel anytime from the account menu.</p>`:`<p class="note" style="margin:0">Plus is almost ready, but payments aren't open yet. Tap below and we'll email you the day it launches.</p>
+  <div class="acts"><button class="btn p" type="button" id="plusNotify">Tell me when Plus launches</button></div>`}`}
+  ${isPlus?'':`<p class="note" style="margin:0">${esc(FREE_INCLUDES())}</p>`}</div>`;
   if($('ov').hidden){$('ov').hidden=false;sh.querySelector('[data-close]').focus()}}
 async function loadDancers(){if(!sb||!uid||!schemaPlus)return;const me0=uid;
   try{const rows=await run(sb.from('dancers').select('*').eq('user_id',uid).order('sort'));if(uid!==me0)return;
@@ -1259,7 +1298,7 @@ async function openPortal(btn){if(!sb||!uid)return;const old=btn?btn.textContent
   finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=old}}}
 document.addEventListener('click',e=>{const t=e.target;
   const pb=t.closest('[data-portal]');if(pb){e.preventDefault();closeAcct();openPortal(pb);return}
-  if(t.closest('[data-plus]')){e.preventDefault();closeAcct();if(!uid){openSignIn('signup','Create a free account first. Then you can switch to Plus.');return}openUpgrade('');return}
+  if(t.closest('[data-plus]')){e.preventDefault();closeAcct();openUpgrade('');return}
   if(t.id==='plusNotify'){openContact('');$('cKind').value='other';$('cMsg').value='Please email me when Stage Finder Plus launches.';paintMail();return}
   const wb=t.closest('[data-who]');if(wb){toggleWho(wb.dataset.id,wb.dataset.who);return}
   const df=t.closest('[data-dfilter]');if(df){mineD=df.dataset.dfilter;CAL.mine.sel=null;renderMine();return}
@@ -1503,7 +1542,7 @@ async function startSession(ses){
   try{await loadAll()}catch(e){if(uid!==me0)return;failed='The schedule couldn\'t be loaded. '+why(e)+detail(e);console.error('Stage Finder load error',e);render()}
   clearTimeout(timer);if(uid!==me0)return;if(ready())status('');
   loadPlan().then(applyPendingSt);listen();if(PLUS_RETURN)waitForPlus(me0)}
-function endSession(){
+function endSession(){calKey="";calState="";calHelp=false;
   if(chan&&sb){try{sb.removeChannel(chan)}catch(e){}}chan=null;clearTimeout(rt);clearTimeout(pt);
   adRows=null;adAt=0;giftRows=null;giftAt=0;if($('gList'))$('gList').innerHTML='';if($('gMsg'))$('gMsg').textContent='';uid=null;me=null;db=null;canEdit=false;isPlus=false;schemaPlus=false;schemaAlerts=false;alertsOn=true;alertRegion='';alertMulti=false;alertRegions=[];schemaWeekly=false;weeklyOn=true;weeklyRegion='';weeklyRegions=[];weeklyMulti=false;weeklyLoaded=false;DANCERS=[];DID={};mineD='all';B={};ALL=[];E=[];byId={};plan={};gotOrgs=gotEvents=false;failed='';promptFor=null;
   $('ov').hidden=true;$('fov').hidden=true;closeAcct();status('');
@@ -1602,7 +1641,7 @@ $('auth').addEventListener('submit',e=>{e.preventDefault();submitAuth()});
 const provName=u=>{const p=(u&&u.app_metadata&&u.app_metadata.provider)||'email';return p==='google'?'Google':p==='apple'?'Apple':'email'};
 function paintAcct(){const e=(me&&me.email)||'';$('joinBtn').hidden=!!uid||!guest;$('acctBtn').classList.toggle('in',!uid);$('acctBtn').setAttribute('aria-label',uid?'Your account':'Sign in');$('acctI').textContent=(e[0]||'•').toUpperCase();$('acctE').textContent=uid?(e||'Account'):'Sign in'}
 function openAcct(){const e=(me&&me.email)||'Signed in';
-  $('amenu').innerHTML=`<div><span class="note">Signed in with ${esc(provName(me))}</span><div class="who">${esc(e)}</div></div>${canEdit?'<span class="note">You\'re an editor, so the Manage tab is yours.</span>':''}${planLine()}${alertBox()}${weeklyBox()}
+  $('amenu').innerHTML=`<div><span class="note">Signed in with ${esc(provName(me))}</span><div class="who">${esc(e)}</div></div>${canEdit?'<span class="note">You\'re an editor, so the Manage tab is yours.</span>':''}${planLine()}${alertBox()}${(!isPlus||!schemaAlerts)&&PUSH?`<div class="alerts">${pushRow()}<span class="note">Reminders before events you\'re signed up for.</span></div>`:''}${weeklyBox()}
   <button class="btn" type="button" id="aOut">Sign out</button><button class="btn danger" type="button" id="aDel">Delete my account</button><span class="note">Deleting removes your account and your saved events for good.${isPlus&&payOn()?' <b>Cancel Plus under Manage subscription first</b>: deleting your account doesn\'t stop the subscription.':isPlus&&IN_APP?' If you pay for Plus, cancel it first: deleting your account doesn\'t stop the subscription.':''}</span>`;
   const r=$('acctBtn').getBoundingClientRect();let mt=Math.round(r.bottom+8);if(innerHeight-mt<280)mt=12;$('amenu').style.top=mt+'px';$('amenu').style.maxHeight=Math.max(160,innerHeight-mt-12)+'px';$('amenu').hidden=false;$('acctBtn').setAttribute('aria-expanded','true');$('aOut').focus()}
 function closeAcct(){$('amenu').hidden=true;$('acctBtn').setAttribute('aria-expanded','false')}
@@ -1622,6 +1661,10 @@ async function pushOn(ask){if(!PUSH||!uid)return false;wirePush();
   if(p.receive!=='granted')return false;await PUSH.register();return true}
 async function pushOff(){if(!PUSH)return;try{if(pushToken&&sb&&uid)await run(sb.rpc('unregister_push_device',{p_token:pushToken}))}catch(e){}}
 function pushRow(){if(!PUSH)return '';return `<label class="tg" for="aPush"><input type="checkbox" id="aPush" ${pushWanted()?'checked':''}>Notifications on this iPhone</label>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pushon]');if(!b)return;b.disabled=true;
+  setPushWanted(true);const ok=await pushOn(true).catch(()=>false);
+  if(!ok){setPushWanted(false);b.disabled=false;toast('Notifications are off for Stage Finder. Turn them on in the iPhone Settings app, then try again.');return}
+  toast('Reminders on for this iPhone');const p=b.closest('p');if(p){b.remove();p.innerHTML=p.innerHTML.replace('Get a reminder','You\'ll get a reminder')}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='aPush')return;
   if(t.checked){setPushWanted(true);const ok=await pushOn(true).catch(()=>false);
     if(!ok){setPushWanted(false);t.checked=false;toast('Notifications are off for Stage Finder. Turn them on in the iPhone Settings app, then try again.')}else toast('Notifications on for this iPhone')}
